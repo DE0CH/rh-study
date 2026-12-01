@@ -3,7 +3,9 @@ id: thm-identity-complex
 title: Identity theorem of complex analysis
 type: thm
 status: verified
-depends_on: []
+depends_on:
+  - def-holomorphic
+  - def-meromorphic
 symbols:
   - "\\Omega \\subset \\mathbb{C}: connected open domain in the complex plane"
 ---
@@ -14,13 +16,13 @@ Unlike smooth real functions—which can agree on an entire interval and then di
 
 ## Statement
 
-Let $\Omega \subset \mathbb{C}$ be a **connected** open set, and let $f, g : \Omega \to \mathbb{C}$ be holomorphic functions. If the coincidence set
+Let $\Omega \subset \mathbb{C}$ be a **connected** open set, and let $f, g : \Omega \to \mathbb{C}$ be [[def-holomorphic|holomorphic]] functions. If the coincidence set
 
 $$S = \{z \in \Omega : f(z) = g(z)\}$$
 
 has an **accumulation point** (limit point) in $\Omega$, then $f(z) = g(z)$ for all $z \in \Omega$.
 
-**Meromorphic corollary.** If $f, g$ are meromorphic on a connected open set $\Omega$ and agree on a subset $S \subset \Omega$ (away from poles) having an accumulation point in $\Omega$ that is not a pole, then $f \equiv g$ as meromorphic functions on $\Omega$ (same poles and identical values everywhere else).
+**Meromorphic corollary.** If $f, g$ are [[def-meromorphic|meromorphic]] on a connected open set $\Omega$ and agree on a subset $S \subset \Omega$ (away from poles) having an accumulation point in $\Omega$ that is not a pole, then $f \equiv g$ as meromorphic functions on $\Omega$ (same poles and identical values everywhere else).
 
 ## Proof
 

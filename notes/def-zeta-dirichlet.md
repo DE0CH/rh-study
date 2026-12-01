@@ -3,7 +3,8 @@ id: def-zeta-dirichlet
 title: Dirichlet series definition of ζ(s)
 type: def
 status: verified
-depends_on: []
+depends_on:
+  - def-holomorphic
 symbols:
   - "s = \\sigma + it: complex variable with \\sigma, t \\in \\mathbb{R}"
 ---

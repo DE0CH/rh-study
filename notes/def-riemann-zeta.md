@@ -18,12 +18,12 @@ The Dirichlet series $\sum_{n=1}^\infty n^{-s}$ only converges for $\operatornam
 
 ## Statement
 
-The **Riemann zeta function** $\zeta : \mathbb{C} \setminus \{1\} \to \mathbb{C}$ is the unique meromorphic function on $\mathbb{C}$ satisfying:
+The **Riemann zeta function** $\zeta : \mathbb{C} \setminus \{1\} \to \mathbb{C}$ is the unique [[def-meromorphic|meromorphic]] function on $\mathbb{C}$ satisfying:
 
 1. **Dirichlet series (half-plane $\operatorname{Re}(s) > 1$):**
    $$\zeta(s) = \sum_{n=1}^{\infty} n^{-s} \qquad (\operatorname{Re}(s) > 1),$$
    as defined in [[def-zeta-dirichlet]].
-2. **Meromorphic continuation:** $\zeta(s)$ is holomorphic on $\mathbb{C} \setminus \{1\}$ with a single simple pole at $s = 1$ of residue $1$ (established in [[thm-analytic-continuation]]).
+2. **Meromorphic continuation:** $\zeta(s)$ is [[def-holomorphic|holomorphic]] on $\mathbb{C} \setminus \{1\}$ with a single [[def-isolated-singularity|simple pole]] at $s = 1$ of residue $1$ (established in [[thm-analytic-continuation]]).
 
 On the larger half-plane $\operatorname{Re}(s) > 0$ (including the entire critical strip $0 < \operatorname{Re}(s) < 1$), $\zeta(s)$ also admits the explicit alternating-series representation
 
