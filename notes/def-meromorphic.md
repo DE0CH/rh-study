@@ -5,7 +5,7 @@ type: def
 status: verified
 depends_on:
   - def-holomorphic
-  - def-isolated-singularity
+  - def-pole
   - def-discrete-set
 symbols:
   - "\\mathcal{M}(\\Omega): field of meromorphic functions on a connected open set \\Omega \\subset \\mathbb{C}"
@@ -22,7 +22,7 @@ Let $\Omega \subset \mathbb{C}$ be an open set. A function $f$ is **meromorphic 
 
 1. $P$ is a [[def-discrete-set|closed discrete subset]] of $\Omega$.
 2. $f$ is [[def-holomorphic|holomorphic]] on $\Omega \setminus P$.
-3. Every point $z_0 \in P$ is a **pole** of $f$ (not an essential singularity; see [[def-isolated-singularity]]).
+3. Every point $z_0 \in P$ is a [[def-pole|pole]] of $f$.
 
 ## Equivalent viewpoints
 

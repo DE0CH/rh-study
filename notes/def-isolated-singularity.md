@@ -25,9 +25,7 @@ $$f(z) = \sum_{n=-\infty}^{\infty} a_n (z - z_0)^n,$$
 which classifies $z_0$ into three mutually exclusive types:
 
 1. **Removable singularity:** $a_n = 0$ for all $n < 0$. Setting $f(z_0) = a_0$ yields a function holomorphic on the full open disc $D(z_0, r)$.
-2. **Pole of order $m \ge 1$:** $a_{-m} \ne 0$ and $a_n = 0$ for all $n < -m$ (finitely many negative powers). In particular:
-   - A **simple pole** is a pole of order $m = 1$:
-     $$f(z) = \frac{a_{-1}}{z - z_0} + a_0 + a_1 (z - z_0) + \cdots \qquad (a_{-1} \ne 0).$$
+2. **[[def-pole|Pole of order m ≥ 1]]:** $a_{-m} \ne 0$ and $a_n = 0$ for all $n < -m$ (finitely many negative powers). In particular, a **simple pole** is a pole of order $m = 1$ (see [[def-pole]] for equivalent characterizations).
 3. **Essential singularity:** $a_n \ne 0$ for infinitely many $n < 0$ (e.g. $e^{1/z}$ at $z = 0$).
 
 The coefficient $a_{-1}$ is the **residue** of $f$ at $z_0$, denoted $\operatorname{Res}_{z = z_0} f(z)$.
