@@ -4,13 +4,21 @@ import '@fontsource/archivo/700.css';
 import 'katex/dist/katex.min.css';
 import './styles/house.css';
 
-import { rawNotes } from 'virtual:notes';
+import { initialPayload } from 'virtual:notes';
 import {
-  buildKnowledgeGraph,
   computeImpact,
   STATUS_META,
   TYPE_META,
 } from './lib/parser.mjs';
+import {
+  buildGraphFromPayload,
+  collectCollapsedKeys,
+  decodeHash,
+  deserializeState,
+  encodeHash,
+  reconcileState,
+  serializeState,
+} from './lib/state.mjs';
 import {
   chebyshevPsi,
   explicitFormulaPsi,
@@ -20,7 +28,11 @@ import {
 } from './lib/math.mjs';
 import { escapeHtml, renderInline, renderRichMarkdown, renderTex } from './lib/render.mjs';
 
-const graph = buildKnowledgeGraph(rawNotes);
+const STORAGE_KEY = 'rh-study:state:v1';
+const POLL_INTERVAL_MS = 8000;
+
+let currentVersion = initialPayload.version || '';
+let graph = buildGraphFromPayload(initialPayload);
 
 // Precompute Chebyshev psi(x) samples once for instant toy updates
 const PSI_XS = [];
@@ -30,27 +42,6 @@ for (let x = 2; x <= 80; x += 0.5) {
   PSI_EXACT.push(chebyshevPsi(x));
 }
 
-const state = {
-  tab: 'reader', // reader | graph | notation | toys
-  activeId: graph.byId.has('conj-riemann-hypothesis')
-    ? 'conj-riemann-hypothesis'
-    : graph.notes[0]?.id || '',
-  pinnedId: graph.byId.has('thm-functional-equation') ? 'thm-functional-equation' : '',
-  trail: [],
-  inlinePeekId: '',
-  collapsedSteps: new Set(), // keys: `${pane}:${noteId}:${path}`
-  dagSelectedId: graph.byId.has('conj-riemann-hypothesis')
-    ? 'conj-riemann-hypothesis'
-    : graph.notes[0]?.id || '',
-  dagFilter: 'all',
-  // Toy 1 state
-  toyNumZeros: 20,
-  toyBeta: 0.5,
-  // Toy 2 state
-  hardyWindow: 0, // index into HARDY_WINDOWS
-  hardyCursorT: 14.13,
-};
-
 const HARDY_WINDOWS = [
   { label: '10 to 45', min: 10, max: 45 },
   { label: '45 to 80', min: 45, max: 80 },
@@ -58,23 +49,92 @@ const HARDY_WINDOWS = [
   { label: '115 to 145', min: 115, max: 145 },
 ];
 
-if (state.activeId) {
-  state.trail.push(state.activeId);
+function makeInitialCollapsed(g) {
+  const set = new Set();
+  for (const n of g.notes) {
+    for (const k of collectCollapsedKeys('main', n)) set.add(k);
+    for (const k of collectCollapsedKeys('pin', n)) set.add(k);
+  }
+  return set;
 }
 
-// Default: collapse nested proof steps so the user sees the skeleton first
+const defaultActiveId = graph.byId.has('conj-riemann-hypothesis')
+  ? 'conj-riemann-hypothesis'
+  : graph.notes[0]?.id || '';
+
+const baseState = {
+  tab: 'reader', // reader | graph | notation | toys
+  activeId: defaultActiveId,
+  pinnedId: graph.byId.has('thm-functional-equation') ? 'thm-functional-equation' : '',
+  trail: defaultActiveId ? [defaultActiveId] : [],
+  inlinePeekId: '',
+  collapsedSteps: makeInitialCollapsed(graph),
+  dagSelectedId: defaultActiveId,
+  dagFilter: 'all',
+  // Toy 1 state
+  toyNumZeros: 20,
+  toyBeta: 0.5,
+  // Toy 2 state
+  hardyWindow: 0,
+  hardyCursorT: 14.13,
+};
+
+function loadInitialState() {
+  let saved = baseState;
+  try {
+    const raw = window.sessionStorage.getItem(STORAGE_KEY);
+    saved = deserializeState(raw, graph, baseState);
+  } catch {
+    // sessionStorage unavailable
+  }
+  const fromHash = decodeHash(window.location.hash, graph);
+  const merged = { ...saved, ...fromHash };
+  if (merged.pinnedId && merged.pinnedId === merged.activeId) {
+    merged.pinnedId = '';
+  }
+  if (merged.activeId && !merged.trail.includes(merged.activeId)) {
+    merged.trail = [...merged.trail, merged.activeId].slice(-8);
+  }
+  return merged;
+}
+
+let state = loadInitialState();
+
+const live = {
+  status: 'ok', // ok | checking | blind
+  lastCheckedAt: new Date(),
+  lastUpdate: null, // { at: Date, diff: { added, updated, removed } }
+  errorText: '',
+};
+
+function persistState() {
+  try {
+    window.sessionStorage.setItem(STORAGE_KEY, serializeState(state));
+  } catch {
+    // ignore storage quota / privacy errors
+  }
+  const nextHash = encodeHash(state);
+  if (window.location.hash !== nextHash) {
+    try {
+      window.history.replaceState(null, '', nextHash || window.location.pathname + window.location.search);
+    } catch {
+      // ignore
+    }
+  }
+}
+
+function formatClock(date) {
+  if (!date) return '';
+  const hh = String(date.getHours()).padStart(2, '0');
+  const mm = String(date.getMinutes()).padStart(2, '0');
+  const ss = String(date.getSeconds()).padStart(2, '0');
+  return `${hh}:${mm}:${ss}`;
+}
+
 function collapseAllForNote(pane, note) {
-  if (!note) return;
-  const walk = (nodes, prefix) => {
-    nodes.forEach((node, idx) => {
-      const key = `${pane}:${note.id}:${prefix}${idx}`;
-      if (node.children.length > 0 || node.details.length > 0) {
-        state.collapsedSteps.add(key);
-      }
-      walk(node.children, `${prefix}${idx}.`);
-    });
-  };
-  walk(note.proofTree, '');
+  for (const k of collectCollapsedKeys(pane, note)) {
+    state.collapsedSteps.add(k);
+  }
 }
 
 function expandAllForNote(pane, note) {
@@ -85,10 +145,74 @@ function expandAllForNote(pane, note) {
   }
 }
 
-// Start with level-1 skeletons collapsed on initial load
-for (const n of graph.notes) {
-  collapseAllForNote('main', n);
-  collapseAllForNote('pin', n);
+// ---------- In-Place Live Update Engine ----------
+
+function applyIncomingPayload(payload) {
+  if (!payload || !Array.isArray(payload.notes)) return false;
+  live.lastCheckedAt = new Date();
+  live.status = 'ok';
+  live.errorText = '';
+
+  if (payload.version && payload.version === currentVersion) {
+    updateSyncPillOnly();
+    return false;
+  }
+
+  const nextGraph = buildGraphFromPayload(payload);
+  const { changed, diff, nextState } = reconcileState(state, graph, nextGraph);
+
+  currentVersion = payload.version || currentVersion;
+  if (!changed) {
+    updateSyncPillOnly();
+    return false;
+  }
+
+  // Preserve exact scroll position across the in-place DOM update
+  const savedScrollY = window.scrollY;
+  graph = nextGraph;
+  state = nextState;
+  live.lastUpdate = { at: new Date(), diff };
+  persistState();
+  renderApp({ preserveScrollY: savedScrollY });
+  return true;
+}
+
+let fetchInFlight = false;
+
+async function pollForUpdates({ manual = false } = {}) {
+  if (fetchInFlight) return;
+  if (!manual && document.visibilityState === 'hidden') return;
+  fetchInFlight = true;
+  if (manual) {
+    live.status = 'checking';
+    updateSyncPillOnly();
+  }
+  try {
+    const res = await fetch('/notes.json', {
+      cache: 'no-store',
+      credentials: 'same-origin',
+      headers: { Accept: 'application/json' },
+    });
+    const contentType = res.headers.get('content-type') || '';
+    if (!res.ok || !contentType.includes('application/json')) {
+      throw new Error(res.ok ? 'Session expired or non-JSON response' : `HTTP ${res.status}`);
+    }
+    const payload = await res.json();
+    applyIncomingPayload(payload);
+  } catch (err) {
+    live.status = 'blind';
+    live.errorText = err instanceof Error ? err.message : 'Cannot check updates';
+    updateSyncPillOnly();
+  } finally {
+    fetchInFlight = false;
+  }
+}
+
+function updateSyncPillOnly() {
+  const pill = document.getElementById('sync-pill');
+  if (!pill) return;
+  pill.className = `sync-pill${live.status === 'blind' ? ' is-blind' : ''}`;
+  pill.innerHTML = syncPillInnerHtml();
 }
 
 // ---------- SVG Icons (square stroke, zero Unicode glyphs) ----------
@@ -110,6 +234,16 @@ function statusIconSvg(status, size = 14) {
     default:
       return `<svg ${s}><rect x="2.5" y="2.5" width="11" height="11" fill="none" stroke="var(--ink)" stroke-width="2" /></svg>`;
   }
+}
+
+function syncPillInnerHtml() {
+  if (live.status === 'blind') {
+    return `<svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" fill="var(--st-blind)" /><line x1="3" y1="13" x2="13" y2="3" stroke="var(--on-line)" stroke-width="2" /></svg><span>Sync offline — Retry</span>`;
+  }
+  if (live.status === 'checking') {
+    return `<svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8" fill="var(--st-info)" /></svg><span>Checking</span>`;
+  }
+  return `<svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8" fill="var(--st-ok)" /></svg><span>Live ${escapeHtml(formatClock(live.lastCheckedAt))}</span>`;
 }
 
 function plusMinusIcon(collapsed) {
@@ -240,7 +374,7 @@ function renderNoteSheet(note, pane) {
     : '';
 
   return `
-    <article class="sheet">
+    <article class="sheet" data-pane="${pane}" data-note-id="${escapeHtml(note.id)}">
       ${pinnedHeader}
       <header class="sheet-header">
         <div>
@@ -386,7 +520,6 @@ function renderGraphView() {
   const upstreamSet = new Set(impact.upstream);
   const downstreamSet = new Set(impact.downstream);
 
-  // Filter counts
   const counts = { all: graph.notes.length };
   for (const n of graph.notes) {
     counts[n.status] = (counts[n.status] || 0) + 1;
@@ -396,7 +529,6 @@ function renderGraphView() {
     (k) => k === 'all' || counts[k] > 0
   );
 
-  // Desktop SVG layout: top-to-bottom layers, crisp orthogonal Swiss connectors
   const svgWidth = 1180;
   const padX = 24;
   const padY = 24;
@@ -472,7 +604,6 @@ function renderGraphView() {
       const maxChars = Math.max(16, Math.floor((pos.w - 30) / 7.5));
       const shortTitle = n.title.length > maxChars ? `${n.title.slice(0, maxChars - 1)}…` : n.title;
 
-      // Inline square status marker inside SVG
       let markerColor = 'var(--muted)';
       if (n.status === 'verified') markerColor = 'var(--st-ok)';
       else if (n.status === 'reading') markerColor = 'var(--st-info)';
@@ -496,7 +627,6 @@ function renderGraphView() {
     })
     .join('');
 
-  // Mobile layered card view (zero horizontal scroll at 375px)
   const mobileLayersHtml = graph.layers
     .map((layerNodes, layerIdx) => {
       const visible = layerNodes.filter(matchesFilter);
@@ -934,7 +1064,7 @@ function renderToysView() {
   `;
 }
 
-// ---------- Diagnostics Banner ----------
+// ---------- Banners (Diagnostics + Live Update) ----------
 
 function renderDiagnostics() {
   if (!graph.diagnostics.length) return '';
@@ -947,9 +1077,44 @@ function renderDiagnostics() {
   `;
 }
 
+function renderLiveUpdateBanner() {
+  if (!live.lastUpdate) return '';
+  const { at, diff } = live.lastUpdate;
+  const parts = [];
+  if (diff.added.length) parts.push(`+${diff.added.length} added`);
+  if (diff.updated.length) parts.push(`${diff.updated.length} updated`);
+  if (diff.removed.length) parts.push(`${diff.removed.length} removed`);
+
+  const spotlightId = diff.added[0] || diff.updated[0] || '';
+  const spotlightNote = spotlightId ? graph.byId.get(spotlightId) : null;
+
+  return `
+    <div class="update-banner" role="status" aria-live="polite">
+      <div class="update-banner-text">
+        <strong>Synced ${escapeHtml(formatClock(at))}</strong>
+        <span>${escapeHtml(parts.join(', '))}</span>
+        ${spotlightNote ? `<span class="note-id">${escapeHtml(spotlightNote.id)}</span>` : ''}
+      </div>
+      <div class="update-banner-actions">
+        ${
+          spotlightNote && spotlightNote.id !== state.activeId
+            ? `<button type="button" class="pin-mini" data-open-note="${escapeHtml(spotlightNote.id)}">Open ${escapeHtml(spotlightNote.id)}</button>`
+            : ''
+        }
+        ${
+          spotlightNote && spotlightNote.id !== state.activeId && spotlightNote.id !== state.pinnedId
+            ? `<button type="button" class="pin-mini" data-pin-note="${escapeHtml(spotlightNote.id)}">Pin beside</button>`
+            : ''
+        }
+        <button type="button" class="pin-mini" data-dismiss-update="1">Dismiss</button>
+      </div>
+    </div>
+  `;
+}
+
 // ---------- Root Render ----------
 
-function renderApp() {
+function renderApp({ preserveScrollY = null } = {}) {
   const app = document.getElementById('app');
   if (!app) return;
 
@@ -973,6 +1138,9 @@ function renderApp() {
             <span>${graph.notes.length} notes</span>
             <span>${verifiedCount} verified</span>
             <span>${graph.edges.length} edges</span>
+            <button type="button" id="sync-pill" class="sync-pill${live.status === 'blind' ? ' is-blind' : ''}" data-manual-sync="1" title="Check for note updates now">
+              ${syncPillInnerHtml()}
+            </button>
           </div>
         </div>
         <nav class="nav-bar" aria-label="Primary views">
@@ -993,6 +1161,7 @@ function renderApp() {
       </header>
 
       <main class="main">
+        ${renderLiveUpdateBanner()}
         ${renderDiagnostics()}
         ${bodyHtml}
       </main>
@@ -1002,6 +1171,10 @@ function renderApp() {
   `;
 
   bindEvents();
+
+  if (typeof preserveScrollY === 'number') {
+    window.scrollTo({ top: preserveScrollY });
+  }
 }
 
 // ---------- Navigation Helpers ----------
@@ -1009,12 +1182,14 @@ function renderApp() {
 function openNote(id) {
   if (!graph.byId.has(id)) return;
   state.activeId = id;
+  if (state.pinnedId === id) state.pinnedId = '';
   state.tab = 'reader';
   state.inlinePeekId = '';
   if (state.trail[state.trail.length - 1] !== id) {
     state.trail.push(id);
     if (state.trail.length > 8) state.trail.shift();
   }
+  persistState();
   hidePopover();
   renderApp();
   window.scrollTo({ top: 0 });
@@ -1023,10 +1198,12 @@ function openNote(id) {
 function pinNote(id) {
   if (!graph.byId.has(id)) return;
   if (id === state.activeId) return;
+  const savedY = window.scrollY;
   state.pinnedId = id;
   state.inlinePeekId = '';
+  persistState();
   hidePopover();
-  renderApp();
+  renderApp({ preserveScrollY: savedY });
 }
 
 // ---------- Hover Peek Popover (Desktop) ----------
@@ -1080,10 +1257,24 @@ function bindEvents() {
   const app = document.getElementById('app');
   if (!app) return;
 
+  // Manual sync check
+  app.querySelectorAll('[data-manual-sync]').forEach((el) => {
+    el.addEventListener('click', () => pollForUpdates({ manual: true }));
+  });
+
+  app.querySelectorAll('[data-dismiss-update]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const savedY = window.scrollY;
+      live.lastUpdate = null;
+      renderApp({ preserveScrollY: savedY });
+    });
+  });
+
   // Tabs
   app.querySelectorAll('[data-tab]').forEach((el) => {
     el.addEventListener('click', () => {
       state.tab = el.getAttribute('data-tab');
+      persistState();
       hidePopover();
       renderApp();
     });
@@ -1108,8 +1299,9 @@ function bindEvents() {
   app.querySelectorAll('[data-pin-and-read]').forEach((el) => {
     el.addEventListener('click', () => {
       const id = el.getAttribute('data-pin-and-read');
-      state.pinnedId = id;
+      if (id !== state.activeId) state.pinnedId = id;
       state.tab = 'reader';
+      persistState();
       renderApp();
     });
   });
@@ -1124,15 +1316,18 @@ function bindEvents() {
 
   app.querySelectorAll('[data-unpin]').forEach((el) => {
     el.addEventListener('click', () => {
+      const savedY = window.scrollY;
       state.pinnedId = '';
-      renderApp();
+      persistState();
+      renderApp({ preserveScrollY: savedY });
     });
   });
 
   app.querySelectorAll('[data-close-inline-peek]').forEach((el) => {
     el.addEventListener('click', () => {
+      const savedY = window.scrollY;
       state.inlinePeekId = '';
-      renderApp();
+      renderApp({ preserveScrollY: savedY });
     });
   });
 
@@ -1141,11 +1336,12 @@ function bindEvents() {
     el.addEventListener('click', () => {
       state.dagSelectedId = el.getAttribute('data-inspect-dag');
       state.tab = 'graph';
+      persistState();
       renderApp();
     });
   });
 
-  // Wikilinks: hover shows popover on desktop; click pins/peeks or opens
+  // Wikilinks
   app.querySelectorAll('[data-note-link]').forEach((el) => {
     const targetId = el.getAttribute('data-note-link');
     el.addEventListener('mouseenter', () => showPopover(el, targetId));
@@ -1154,8 +1350,9 @@ function bindEvents() {
       if (e.altKey || e.metaKey || e.ctrlKey) {
         pinNote(targetId);
       } else if (window.innerWidth < 900) {
+        const savedY = window.scrollY;
         state.inlinePeekId = state.inlinePeekId === targetId ? '' : targetId;
-        renderApp();
+        renderApp({ preserveScrollY: savedY });
       } else {
         openNote(targetId);
       }
@@ -1174,38 +1371,46 @@ function bindEvents() {
     });
   }
 
-  // Proof step expand/collapse
+  // Proof step expand/collapse (preserving scroll)
   app.querySelectorAll('[data-toggle-step]').forEach((el) => {
     el.addEventListener('click', () => {
+      const savedY = window.scrollY;
       const key = el.getAttribute('data-toggle-step');
       if (state.collapsedSteps.has(key)) state.collapsedSteps.delete(key);
       else state.collapsedSteps.add(key);
-      renderApp();
+      persistState();
+      renderApp({ preserveScrollY: savedY });
     });
   });
 
   app.querySelectorAll('[data-collapse-all]').forEach((el) => {
     el.addEventListener('click', () => {
+      const savedY = window.scrollY;
       const [pane, id] = el.getAttribute('data-collapse-all').split(':');
       collapseAllForNote(pane, graph.byId.get(id));
-      renderApp();
+      persistState();
+      renderApp({ preserveScrollY: savedY });
     });
   });
 
   app.querySelectorAll('[data-expand-all]').forEach((el) => {
     el.addEventListener('click', () => {
+      const savedY = window.scrollY;
       const [pane, id] = el.getAttribute('data-expand-all').split(':');
       expandAllForNote(pane, graph.byId.get(id));
-      renderApp();
+      persistState();
+      renderApp({ preserveScrollY: savedY });
     });
   });
 
   // DAG interactions
   app.querySelectorAll('[data-dag-select]').forEach((el) => {
     const select = () => {
+      const savedY = window.scrollY;
       const id = el.getAttribute('data-dag-select');
       state.dagSelectedId = state.dagSelectedId === id ? '' : id;
-      renderApp();
+      persistState();
+      renderApp({ preserveScrollY: savedY });
     };
     el.addEventListener('click', select);
     el.addEventListener('keydown', (e) => {
@@ -1218,8 +1423,10 @@ function bindEvents() {
 
   app.querySelectorAll('[data-dag-filter]').forEach((el) => {
     el.addEventListener('click', () => {
+      const savedY = window.scrollY;
       state.dagFilter = el.getAttribute('data-dag-filter');
-      renderApp();
+      persistState();
+      renderApp({ preserveScrollY: savedY });
     });
   });
 
@@ -1227,56 +1434,115 @@ function bindEvents() {
   const sliderZeros = app.querySelector('#slider-zeros');
   if (sliderZeros) {
     sliderZeros.addEventListener('input', (e) => {
+      const savedY = window.scrollY;
       state.toyNumZeros = Number(e.target.value);
-      renderApp();
+      persistState();
+      renderApp({ preserveScrollY: savedY });
     });
   }
 
   const sliderBeta = app.querySelector('#slider-beta');
   if (sliderBeta) {
     sliderBeta.addEventListener('input', (e) => {
+      const savedY = window.scrollY;
       state.toyBeta = Number(e.target.value);
-      renderApp();
+      persistState();
+      renderApp({ preserveScrollY: savedY });
     });
   }
 
   app.querySelectorAll('[data-set-zeros]').forEach((el) => {
     el.addEventListener('click', () => {
+      const savedY = window.scrollY;
       state.toyNumZeros = Number(el.getAttribute('data-set-zeros'));
-      renderApp();
+      persistState();
+      renderApp({ preserveScrollY: savedY });
     });
   });
 
   app.querySelectorAll('[data-set-beta]').forEach((el) => {
     el.addEventListener('click', () => {
+      const savedY = window.scrollY;
       state.toyBeta = Number(el.getAttribute('data-set-beta'));
-      renderApp();
+      persistState();
+      renderApp({ preserveScrollY: savedY });
     });
   });
 
   app.querySelectorAll('[data-hardy-win]').forEach((el) => {
     el.addEventListener('click', () => {
+      const savedY = window.scrollY;
       state.hardyWindow = Number(el.getAttribute('data-hardy-win'));
       const win = HARDY_WINDOWS[state.hardyWindow];
       state.hardyCursorT = win.min + 4;
-      renderApp();
+      persistState();
+      renderApp({ preserveScrollY: savedY });
     });
   });
 
   const sliderT = app.querySelector('#slider-t');
   if (sliderT) {
     sliderT.addEventListener('input', (e) => {
+      const savedY = window.scrollY;
       state.hardyCursorT = Number(e.target.value);
-      renderApp();
+      persistState();
+      renderApp({ preserveScrollY: savedY });
     });
   }
 
   app.querySelectorAll('[data-jump-t]').forEach((el) => {
     el.addEventListener('click', () => {
+      const savedY = window.scrollY;
       state.hardyCursorT = Number(el.getAttribute('data-jump-t'));
-      renderApp();
+      persistState();
+      renderApp({ preserveScrollY: savedY });
     });
   });
 }
 
+// ---------- Boot + Live Subscriptions ----------
+
+persistState();
 renderApp();
+
+// 1. Instant incremental updates in Vite dev mode (no full page reload!)
+if (import.meta.hot) {
+  import.meta.hot.on('rh:notes-updated', (payload) => {
+    applyIncomingPayload(payload);
+  });
+  import.meta.hot.on('rh:notes-error', (err) => {
+    live.status = 'blind';
+    live.errorText = err?.message || 'Parse error';
+    updateSyncPillOnly();
+  });
+}
+
+// 2. Live polling of /notes.json for deployed static builds (Cloudflare Workers)
+setInterval(() => {
+  pollForUpdates({ manual: false });
+}, POLL_INTERVAL_MS);
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    pollForUpdates({ manual: false });
+  }
+});
+
+window.addEventListener('focus', () => {
+  pollForUpdates({ manual: false });
+});
+
+window.addEventListener('hashchange', () => {
+  const fromHash = decodeHash(window.location.hash, graph);
+  let changed = false;
+  for (const [k, v] of Object.entries(fromHash)) {
+    if (state[k] !== v) {
+      state[k] = v;
+      changed = true;
+    }
+  }
+  if (changed) {
+    persistState();
+    renderApp();
+  }
+});

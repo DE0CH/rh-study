@@ -1060,6 +1060,60 @@ select:focus-visible {
   border-left-color: var(--st-bad);
 }
 
+/* ---------- Live Sync Status & Inline Update Banner ---------- */
+
+.sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--num);
+  font-size: var(--t-label);
+  font-weight: 600;
+  color: var(--muted);
+  min-height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--rule);
+  background: var(--panel);
+}
+
+.sync-pill:hover {
+  background: var(--ground);
+  color: var(--ink);
+}
+
+.sync-pill.is-blind {
+  border-color: var(--st-blind);
+  color: var(--st-blind);
+}
+
+.update-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 16px;
+  background: var(--panel);
+  border-left: 3px solid var(--st-info);
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 12px;
+  font-size: var(--t-label);
+}
+
+.update-banner-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.update-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
 @media (max-width: 600px) {
   .topbar-inner,
   .nav-bar,
