@@ -12,7 +12,7 @@ symbols:
 
 ## Intuition
 
-A **Dirichlet character modulo $q$** is a periodic, completely multiplicative twist of the integers that detects residue classes coprime to $q$. Characters are the Fourier basis on the multiplicative group $(\mathbb{Z}/q\mathbb{Z})^\times$: summing over all $\varphi(q)$ characters modulo $q$ isolates any single arithmetic progression $n \equiv a \pmod q$ with $\gcd(a, q) = 1$.
+A **Dirichlet character modulo $q$** is a periodic, completely multiplicative function on the integers that detects residue classes coprime to $q$. Characters are the Fourier basis on the multiplicative group $(\mathbb{Z}/q\mathbb{Z})^\times$: summing over all $\varphi(q)$ characters modulo $q$ isolates any single arithmetic progression $n \equiv a \pmod q$ with $\gcd(a, q) = 1$.
 
 ## Statement
 
