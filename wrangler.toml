@@ -1,0 +1,9 @@
+name = "rh-study"
+compatibility_date = "2026-10-01"
+account_id = "ee3b4deef856baf11e1a67b242438325"
+workers_dev = false
+routes = [{ pattern = "rh-study.deyaochen.com", custom_domain = true }]
+
+[assets]
+directory = "./dist"
+not_found_handling = "404-page"
