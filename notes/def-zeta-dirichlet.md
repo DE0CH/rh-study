@@ -19,7 +19,7 @@ For $s = \sigma + it \in \mathbb{C}$ with $\sigma = \operatorname{Re}(s) > 1$, t
 
 $$\zeta(s) = \sum_{n=1}^{\infty} n^{-s} = \sum_{n=1}^{\infty} e^{-s \log n}.$$
 
-## Proof
+## Well-definedness (convergence & holomorphy)
 
 - The series converges absolutely and uniformly on every half-plane $\operatorname{Re}(s) \ge 1 + \delta$ ($\delta > 0$). {
   - Since $|n^{-s}| = |e^{-(\sigma + it)\log n}| = n^{-\sigma} \le n^{-(1+\delta)}$, the Weierstrass M-test applies against $\sum_{n=1}^\infty n^{-(1+\delta)} < \infty$.

@@ -23,7 +23,7 @@ Let $\Omega \subset \mathbb{C}$ be an open set. A function $f$ is **meromorphic 
 2. $f$ is [[def-holomorphic|holomorphic]] on $\Omega \setminus P$.
 3. Every point $z_0 \in P$ is a **pole** of $f$ (not an essential singularity; see [[def-isolated-singularity]]).
 
-## Proof
+## Equivalent viewpoints
 
 - **Equivalent viewpoints:** {
   - *Riemann-sphere map:* $f$ is meromorphic on $\Omega$ iff extending $f(z_0) = \infty$ at each pole $z_0 \in P$ yields a holomorphic map $f : \Omega \to \widehat{\mathbb{C}} = \mathbb{C} \cup \{\infty\}$ (not identically $\infty$ on any connected component).

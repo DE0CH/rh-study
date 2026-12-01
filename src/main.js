@@ -264,17 +264,17 @@ function statusBadge(status) {
 
 // ---------- Proof Tree Renderer ----------
 
-function renderProofNodes(nodes, pane, noteId, prefix = '') {
+function renderProofNodes(nodes, pane, noteId, keyPrefix = '', numPrefix = '', scope = '') {
   if (!nodes.length) return '';
   return nodes
     .map((node, idx) => {
-      const path = `${prefix}${idx}`;
-      const key = `${pane}:${noteId}:${path}`;
-      const numLabel = `${prefix}${idx + 1}`;
-      const hasBody = node.children.length > 0 || node.details.length > 0;
-      const isCollapsed = hasBody && state.collapsedSteps.has(key);
+      const keyPath = `${keyPrefix}${idx}`;
+      const key = `${pane}:${noteId}:${scope}${keyPath}`;
+      const numLabel = `${numPrefix}${idx + 1}`;
+      const hasChildren = node.children.length > 0;
+      const isCollapsed = hasChildren && state.collapsedSteps.has(key);
 
-      const toggleBtn = hasBody
+      const toggleBtn = hasChildren
         ? `<button type="button" class="proof-toggle" data-toggle-step="${escapeHtml(key)}" aria-expanded="${!isCollapsed}" aria-label="${isCollapsed ? 'Expand step' : 'Collapse step'}">${plusMinusIcon(isCollapsed)}</button>`
         : `<span class="proof-leaf-mark">${leafIcon()}</span>`;
 
@@ -282,8 +282,8 @@ function renderProofNodes(nodes, pane, noteId, prefix = '') {
         ? `<div class="proof-extra-lines prose">${renderRichMarkdown(node.details.join('\n'), graph.byId)}</div>`
         : '';
 
-      const childrenHtml = hasBody
-        ? `<div class="proof-children">${extraHtml}${renderProofNodes(node.children, pane, noteId, `${path}.`)}</div>`
+      const childrenHtml = hasChildren
+        ? `<div class="proof-children">${renderProofNodes(node.children, pane, noteId, `${keyPath}.`, `${numLabel}.`, scope)}</div>`
         : '';
 
       return `
@@ -291,7 +291,7 @@ function renderProofNodes(nodes, pane, noteId, prefix = '') {
           <div class="proof-step-head">
             ${toggleBtn}
             <span class="proof-step-num">${escapeHtml(numLabel)}</span>
-            <div class="proof-step-text prose">${renderInline(node.summary, graph.byId)}</div>
+            <div class="proof-step-text prose">${renderInline(node.summary, graph.byId)}${extraHtml}</div>
           </div>
           ${childrenHtml}
         </div>
@@ -309,7 +309,37 @@ function renderNoteSheet(note, pane) {
 
   const isPinnedPane = pane === 'pin';
   const typeLabel = TYPE_META[note.type] || note.type;
-  const hasCollapsible = note.proofTree.some((n) => n.children.length > 0 || n.details.length > 0);
+  const hasCollapsible = note.proofTree.some((n) => n.children.length > 0);
+
+  const extraSectionsHtml = (note.sections.extra || [])
+    .map((sec, sIdx) => {
+      if (sec.tree && sec.tree.length) {
+        const secHasCollapsible = sec.tree.some((n) => n.children.length > 0);
+        return `
+          <div class="section-block">
+            <div class="section-head">
+              <h2 class="section-title">${escapeHtml(sec.title)}</h2>
+              ${
+                secHasCollapsible
+                  ? `<div class="seg-group">
+                      <button type="button" class="seg-btn" data-collapse-all="${pane}:${escapeHtml(note.id)}">Skeleton</button>
+                      <button type="button" class="seg-btn" data-expand-all="${pane}:${escapeHtml(note.id)}">Expand all</button>
+                    </div>`
+                  : ''
+              }
+            </div>
+            <div class="proof-tree">${renderProofNodes(sec.tree, pane, note.id, '', '', `x${sIdx}:`)}</div>
+          </div>
+        `;
+      }
+      return `
+        <div class="section-block">
+          <div class="section-head"><h2 class="section-title">${escapeHtml(sec.title)}</h2></div>
+          <div class="prose">${renderRichMarkdown(sec.body, graph.byId)}</div>
+        </div>
+      `;
+    })
+    .join('');
 
   const pinnedHeader = isPinnedPane
     ? `<div class="pinned-bar"><span>Reference pane</span><div style="display:flex;gap:8px;"><button type="button" class="pinned-close" data-promote-pin="${escapeHtml(note.id)}">Open in main</button><button type="button" class="pinned-close" data-unpin="1">Close</button></div></div>`
@@ -435,6 +465,8 @@ function renderNoteSheet(note, pane) {
         </div>`
           : ''
       }
+
+      ${extraSectionsHtml}
 
       ${
         note.sections.notes

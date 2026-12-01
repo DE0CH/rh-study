@@ -24,14 +24,12 @@ Let $\Omega \subset \mathbb{C}$ be an open set and $f : \Omega \to \mathbb{C}$.
 3. $f$ is **holomorphic at a point $z_0$** if there exists an **open neighborhood** $U \ni z_0$ on which $f$ is holomorphic (i.e. complex-differentiable at every point of $U$, not merely at $z_0$ alone).
 4. $f$ is **entire** if $f$ is holomorphic on all of $\mathbb{C}$.
 
-## Proof
+## Equivalent characterizations
 
-- **Equivalent characterizations (classical Cauchy–Goursat / Taylor theory, refresher):** {
-  - *Cauchy–Riemann equations:* Writing $z = x + iy$ and $f = u + iv$, $f$ is holomorphic on $\Omega$ iff $u, v$ are real-differentiable (in fact $C^1$) and satisfy
-    $$\frac{\partial u}{\partial x} = \frac{\partial v}{\partial y}, \qquad \frac{\partial u}{\partial y} = -\frac{\partial v}{\partial x} \qquad \left(\text{equivalently } \frac{\partial f}{\partial \bar z} = 0\right).$$
-  - *Complex analyticity (power series):* $f$ is holomorphic on $\Omega$ iff around every $z_0 \in \Omega$ there is a disc $D(z_0, r) \subset \Omega$ on which $f(z) = \sum_{n=0}^\infty a_n (z - z_0)^n$ converges, with $a_n = f^{(n)}(z_0)/n!$.
-  - *Uniform limits:* By Morera's theorem / Cauchy's integral formula, a locally uniform limit of holomorphic functions is holomorphic (used in [[def-zeta-dirichlet]] to prove $\sum n^{-s}$ is holomorphic on $\operatorname{Re}(s) > 1$).
-}
+- **Cauchy–Riemann equations:** Writing $z = x + iy$ and $f = u + iv$, $f$ is holomorphic on $\Omega$ iff $u, v$ are real-differentiable (in fact $C^1$) on $\Omega$ and satisfy
+  $$\frac{\partial u}{\partial x} = \frac{\partial v}{\partial y}, \qquad \frac{\partial u}{\partial y} = -\frac{\partial v}{\partial x} \qquad \left(\text{equivalently } \frac{\partial f}{\partial \bar z} = 0\right).$$
+- **Complex analyticity (power series):** $f$ is holomorphic on $\Omega$ iff around every $z_0 \in \Omega$ there is an open disc $D(z_0, r) \subset \Omega$ on which $f(z) = \sum_{n=0}^\infty a_n (z - z_0)^n$ converges, with $a_n = f^{(n)}(z_0)/n!$.
+- **Uniform limits:** By Morera's theorem / Cauchy's integral formula, a locally uniform limit of holomorphic functions on $\Omega$ is holomorphic on $\Omega$ (used in [[def-zeta-dirichlet]] to show $\sum n^{-s}$ is holomorphic on $\operatorname{Re}(s) > 1$).
 
 ## Notes
 

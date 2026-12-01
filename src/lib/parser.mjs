@@ -48,6 +48,10 @@ export function parseNote(raw, filename = '') {
   const sections = splitSections(body);
   const links = extractWikiLinks(body);
   const proofTree = sections.proof ? parseProofTree(sections.proof) : [];
+  const extraSections = (sections.extra || []).map((sec) => ({
+    ...sec,
+    tree: /\{\s*$/m.test(sec.body) ? parseProofTree(sec.body) : [],
+  }));
 
   return {
     id,
@@ -58,7 +62,7 @@ export function parseNote(raw, filename = '') {
     depends_on,
     symbols,
     links,
-    sections,
+    sections: { ...sections, extra: extraSections },
     proofTree,
     rawBody: body,
   };

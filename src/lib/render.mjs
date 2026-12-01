@@ -95,8 +95,18 @@ export function renderRichMarkdown(markdown, notesById = new Map()) {
     if (/^-\s+/.test(line)) {
       const items = [];
       while (i < lines.length && /^-\s+/.test(lines[i].trim())) {
-        items.push(`<li>${lines[i].trim().replace(/^-\s+/, '')}</li>`);
+        const parts = [lines[i].trim().replace(/^-\s+/, '')];
         i += 1;
+        while (
+          i < lines.length &&
+          lines[i].trim() &&
+          !/^-\s+/.test(lines[i].trim()) &&
+          !/^\d+\.\s+/.test(lines[i].trim())
+        ) {
+          parts.push(lines[i].trim());
+          i += 1;
+        }
+        items.push(`<li>${parts.join(' ')}</li>`);
       }
       blocks.push(`<ul class="prose-list">${items.join('')}</ul>`);
       continue;

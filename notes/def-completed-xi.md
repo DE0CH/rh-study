@@ -24,7 +24,7 @@ Equivalently, from [[thm-analytic-continuation]],
 
 $$\xi(s) = \frac{1}{2} + \frac{s(s-1)}{2}\int_1^\infty \psi_\theta(x)\left(x^{s/2 - 1} + x^{(1-s)/2 - 1}\right)dx.$$
 
-## Proof
+## Well-definedness (entirety & zero correspondence)
 
 - $\xi(s)$ is **entire** on $\mathbb{C}$. {
   - Direct from the integral representation in [[thm-analytic-continuation]]: multiplying by $\frac{1}{2}s(s-1)$ removes the poles at $s = 0$ and $s = 1$, while the integral is entire.

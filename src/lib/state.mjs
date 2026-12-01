@@ -46,16 +46,21 @@ export function diffGraphs(prevGraph, nextGraph) {
 export function collectCollapsedKeys(pane, note) {
   const keys = [];
   if (!note) return keys;
-  const walk = (nodes, prefix) => {
+  const walk = (nodes, prefix, scope = '') => {
     nodes.forEach((node, idx) => {
-      const key = `${pane}:${note.id}:${prefix}${idx}`;
-      if (node.children.length > 0 || node.details.length > 0) {
+      const key = `${pane}:${note.id}:${scope}${prefix}${idx}`;
+      if (node.children.length > 0) {
         keys.push(key);
       }
-      walk(node.children, `${prefix}${idx}.`);
+      walk(node.children, `${prefix}${idx}.`, scope);
     });
   };
-  walk(note.proofTree, '');
+  walk(note.proofTree || [], '');
+  (note.sections?.extra || []).forEach((sec, sIdx) => {
+    if (sec.tree && sec.tree.length) {
+      walk(sec.tree, '', `x${sIdx}:`);
+    }
+  });
   return keys;
 }
 

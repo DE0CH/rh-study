@@ -29,7 +29,7 @@ On the larger half-plane $\operatorname{Re}(s) > 0$ (including the entire critic
 
 $$\zeta(s) = \frac{1}{1 - 2^{1-s}} \sum_{n=1}^{\infty} \frac{(-1)^{n-1}}{n^s} = \frac{\eta(s)}{1 - 2^{1-s}} \qquad (\operatorname{Re}(s) > 0,\; s \ne 1 + \tfrac{2\pi i k}{\log 2}).$$
 
-## Proof
+## Well-definedness (uniqueness & eta formula)
 
 - **Uniqueness of $\zeta(s)$ on $\mathbb{C}$:** {
   - Any two meromorphic functions on the connected open set $\mathbb{C}$ that agree on the non-empty open half-plane $\{\operatorname{Re}(s) > 1\}$ must coincide identically on $\mathbb{C}$ by [[thm-identity-complex]].

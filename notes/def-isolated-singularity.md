@@ -31,7 +31,7 @@ which classifies $z_0$ into three mutually exclusive types:
 
 The coefficient $a_{-1}$ is the **residue** of $f$ at $z_0$, denoted $\operatorname{Res}_{z = z_0} f(z)$.
 
-## Proof
+## Diagnostic criteria & properties
 
 - **Quick diagnostic criteria (without computing the full Laurent series):** {
   - *Removable (Riemann's theorem):* $z_0$ is removable iff $|f(z)|$ stays bounded as $z \to z_0$ (or even $\lim_{z \to z_0} (z - z_0) f(z) = 0$).
