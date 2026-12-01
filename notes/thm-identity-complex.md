@@ -13,15 +13,15 @@ symbols:
 
 ## Intuition
 
-Unlike smooth real functions—which can agree on an entire interval and then diverge via a bump function—holomorphic functions are **rigid**. Knowing a holomorphic function on any subset $S \subset \Omega$ with an accumulation point $z_0 \in \Omega$ pins down every Taylor coefficient at $z_0$, and connectedness propagates equality across all of $\Omega$. This is why analytic/meromorphic continuation is **unique**, making [[def-riemann-zeta]] well-defined.
+Unlike smooth real functions—which can agree on an entire interval and then diverge via a bump function—holomorphic functions are **rigid**. Knowing a holomorphic function on a subset $S \subset \Omega$ whenever there exists $z_0 \in \Omega$ that is an accumulation point of $S$ pins down every Taylor coefficient at $z_0$, and connectedness propagates equality across all of $\Omega$. This is why analytic/meromorphic continuation is **unique**, making [[def-riemann-zeta]] well-defined.
 
 ## Statement
 
-Let $\Omega \subset \mathbb{C}$ be a **connected** open set, and let $f, g : \Omega \to \mathbb{C}$ be [[def-holomorphic|holomorphic]] functions. If the coincidence set
+Let $\Omega \subset \mathbb{C}$ be a **connected** open set, let $f, g : \Omega \to \mathbb{C}$ be [[def-holomorphic|holomorphic]] functions, and set
 
-$$S = \{z \in \Omega : f(z) = g(z)\}$$
+$$S = \{z \in \Omega : f(z) = g(z)\}.$$
 
-has an **[[def-accumulation-point|accumulation point]]** $z_0 \in \Omega$ (i.e. $S' \cap \Omega \ne \emptyset$), then $f(z) = g(z)$ for all $z \in \Omega$.
+If there exists $z_0 \in \Omega$ such that $z_0$ is an **[[def-accumulation-point|accumulation point]]** of $S$ (equivalently, $S' \cap \Omega \ne \emptyset$), then $f(z) = g(z)$ for all $z \in \Omega$.
 
 **Meromorphic corollary.** Let $f, g$ be [[def-meromorphic|meromorphic]] on a connected open set $\Omega$, let $P_f, P_g \subset \Omega$ be their pole sets, and set $P = P_f \cup P_g$. If $f(z) = g(z)$ for all $z \in S$ on a subset $S \subset \Omega \setminus P$ satisfying $S' \cap (\Omega \setminus P) \ne \emptyset$, then $P_f = P_g$ and $f(z) = g(z)$ for all $z \in \Omega \setminus P$.
 
