@@ -1,6 +1,6 @@
 ---
 id: def-accumulation-point
-title: Accumulation point (limit point) and discrete set
+title: Accumulation point (limit point)
 type: def
 status: verified
 depends_on:
@@ -11,7 +11,7 @@ symbols:
 
 ## Intuition
 
-An **accumulation point** of a set $S \subset \mathbb{C}$ is a point $z_0$ where points of $S$ pile up arbitrarily closely—even after throwing $z_0$ itself away. Note that $z_0$ does **not** have to belong to $S$ (for example, $0$ is an accumulation point of $\{1/n : n \ge 1\}$ even though $0 \notin S$). Conversely, a set with **no** accumulation point inside a domain $\Omega$ is **discrete** in $\Omega$.
+An **accumulation point** of a set $S \subset \mathbb{C}$ is a point $z_0$ where points of $S$ pile up arbitrarily closely—even after throwing $z_0$ itself away. Note that $z_0$ does **not** have to belong to $S$ (for example, $0$ is an accumulation point of $\{1/n : n \ge 1\}$ even though $0 \notin S$). A set with no accumulation points in $\Omega$ is a [[def-discrete-set|closed discrete subset]] of $\Omega$.
 
 ## Statement
 
@@ -22,7 +22,6 @@ Let $S \subset \mathbb{C}$ (more generally, a subset of a metric or topological 
    (In a general topological space $X$: every open neighborhood $U \ni z_0$ satisfies $(U \setminus \{z_0\}) \cap S \ne \emptyset$.)
    For a subset $\Omega \subset \mathbb{C}$, saying that **$S$ has an accumulation point in $\Omega$** means simply that there exists an element $z_0 \in \Omega$ which is an accumulation point of $S$—equivalently, $S' \cap \Omega \ne \emptyset$.
 2. A point $z_0 \in S$ that is **not** an accumulation point of $S$ is an **isolated point** of $S$: there exists $\varepsilon > 0$ such that $D(z_0, \varepsilon) \cap S = \{z_0\}$.
-3. A subset $P \subset \Omega$ is **discrete in $\Omega$** if no element $z_0 \in \Omega$ is an accumulation point of $P$—equivalently, $P' \cap \Omega = \emptyset$ (any accumulation point of $P$ in $\mathbb{C}$ must lie outside $\Omega$, e.g. on $\partial\Omega$).
 
 ## Equivalent characterizations
 
