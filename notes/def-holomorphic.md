@@ -11,17 +11,18 @@ symbols:
 
 ## Intuition
 
-A **holomorphic** function is complex-differentiable on an open set. Requiring the difference quotient $(f(z_0 + h) - f(z_0))/h$ to have the same limit as $h \to 0$ from **all complex directions** (not just left and right on $\mathbb{R}$) is vastly stronger than real differentiability: once complex-differentiable once on an open set, $f$ is automatically infinitely differentiable and locally equal to its Taylor series.
+Holomorphy is always stated **relative to an open set** $\Omega \subset \mathbb{C}$ (or an open neighborhood of a point): $f$ is **holomorphic on $\Omega$** iff it is complex-differentiable at **every** point of $\Omega$. Requiring the difference quotient $(f(z_0 + h) - f(z_0))/h$ to have the same limit as $h \to 0$ from **all complex directions** at every point of an open set is vastly stronger than real differentiability: once complex-differentiable everywhere on $\Omega$, $f$ is automatically infinitely differentiable and locally equal to its Taylor series on $\Omega$.
 
 ## Statement
 
 Let $\Omega \subset \mathbb{C}$ be an open set and $f : \Omega \to \mathbb{C}$.
 
-1. $f$ is **complex-differentiable at $z_0 \in \Omega$** if the limit
+1. $f$ is **complex-differentiable at a point $z_0 \in \Omega$** if the limit
    $$f'(z_0) = \lim_{\substack{h \to 0 \\ h \in \mathbb{C} \setminus \{0\}}} \frac{f(z_0 + h) - f(z_0)}{h}$$
    exists in $\mathbb{C}$.
-2. $f$ is **holomorphic on $\Omega$** (written $f \in \mathcal{O}(\Omega)$) if $f$ is complex-differentiable at every point $z_0 \in \Omega$.
-3. $f$ is **entire** if $f$ is holomorphic on all of $\mathbb{C}$.
+2. $f$ is **holomorphic on $\Omega$** (written $f \in \mathcal{O}(\Omega)$) if $f$ is complex-differentiable at **every** point $z_0 \in \Omega$.
+3. $f$ is **holomorphic at a point $z_0$** if there exists an **open neighborhood** $U \ni z_0$ on which $f$ is holomorphic (i.e. complex-differentiable at every point of $U$, not merely at $z_0$ alone).
+4. $f$ is **entire** if $f$ is holomorphic on all of $\mathbb{C}$.
 
 ## Proof
 
@@ -34,5 +35,6 @@ Let $\Omega \subset \mathbb{C}$ be an open set and $f : \Omega \to \mathbb{C}$.
 
 ## Notes
 
-- Why complex analysis feels so different from real analysis: holomorphy implies local power-series expansion, which immediately drives [[thm-identity-complex]] (rigidity and uniqueness of analytic continuation).
+- **Why the open-neighborhood quantifier matters:** Complex-differentiability at a single point is strictly weaker than holomorphy at that point. For example, $f(z) = |z|^2 = z\bar{z}$ has $\frac{f(h) - f(0)}{h} = \bar{h} \to 0$, so $f$ is complex-differentiable at $z = 0$, yet fails the Cauchy–Riemann equations at every $z \ne 0$—hence $f$ is **not** holomorphic at $0$ (nor on any open set).
+- Why complex analysis feels so different from real analysis: holomorphy on an open set implies local power-series expansion, which immediately drives [[thm-identity-complex]] (rigidity and uniqueness of analytic continuation).
 - Examples in these notes: $\sum_{n=1}^\infty n^{-s}$ is holomorphic on $\{\operatorname{Re}(s) > 1\}$ ([[def-zeta-dirichlet]]); the completed zeta function $\xi(s)$ is **entire** ([[def-completed-xi]]).
