@@ -34,7 +34,7 @@ Let $\Omega \subset \mathbb{C}$ be an open set. A function $f$ is **meromorphic 
 
 ## Notes
 
-- **Why "no accumulation point of poles in $\Omega$" matters:** $\Gamma(s)$ has infinitely many poles at $0, -1, -2, \dots$, yet is still meromorphic on all of $\mathbb{C}$ because those poles have no finite limit point. By contrast, $\frac{1}{\sin(\pi/z)}$ has poles at $z = 1/n \to 0$, so it is meromorphic on $\mathbb{C} \setminus \{0\}$ but **not** on $\mathbb{C}$.
+- **Why $P' \cap \Omega = \emptyset$ matters:** $\Gamma(s)$ has infinitely many poles $P = \{0, -1, -2, \dots\}$, yet is still meromorphic on all of $\mathbb{C}$ because $P' = \emptyset$. By contrast, $\frac{1}{\sin(\pi/z)}$ has pole set $P = \{1/n : n \in \mathbb{Z} \setminus \{0\}\}$ with derived set $P' = \{0\}$, so it is meromorphic on $\mathbb{C} \setminus \{0\}$ ($P' \cap (\mathbb{C}\setminus\{0\}) = \emptyset$) but **not** on $\mathbb{C}$ ($0 \in P' \cap \mathbb{C}$).
 - **Inventory of meromorphic functions in our RH notes:**
   - [[def-completed-xi|ξ(s)]]: entire (meromorphic with $P = \emptyset$).
   - [[def-riemann-zeta|ζ(s)]]: meromorphic on $\mathbb{C}$ with $P = \{1\}$ (one simple pole).

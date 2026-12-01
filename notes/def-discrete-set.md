@@ -20,13 +20,13 @@ Let $\Omega \subset \mathbb{C}$ be an open set, let $P \subset \Omega$, and let 
 1. $P$ is **discrete** (in the subspace topology) if every $p \in P$ is an [[def-accumulation-point|isolated point]] of $P$:
    $$\forall p \in P,\ \exists r > 0 \quad\text{such that}\quad D(p, r) \cap P = \{p\}$$
    (equivalently, $P' \cap P = \emptyset$).
-2. $P$ is a **closed discrete subset of $\Omega$** (often abbreviated "discrete in $\Omega$" in complex analysis) if $P$ has no [[def-accumulation-point|accumulation point]] in $\Omega$:
+2. $P$ is a **closed discrete subset of $\Omega$** if no element $z_0 \in \Omega$ is an [[def-accumulation-point|accumulation point]] of $P$:
    $$\forall z_0 \in \Omega,\ \exists r > 0 \quad\text{such that}\quad D^*(z_0, r) \cap P = \emptyset$$
    (equivalently, $P' \cap \Omega = \emptyset$, i.e. $P$ is both discrete and relatively closed in $\Omega$).
 
 ## Equivalent characterizations
 
-- **Finite on compacta (in $\mathbb{C}$):** A subset $P \subset \Omega$ is closed discrete in $\Omega$ iff $P \cap K$ is **finite** for every compact subset $K \subset \Omega$ (by Bolzano–Weierstrass: an infinite subset of a compact set $K \subset \Omega$ has an accumulation point in $K \subset \Omega$).
+- **Finite on compacta:** A subset $P \subset \Omega$ is closed discrete in $\Omega$ iff $P \cap K$ is **finite** for every compact subset $K \subset \Omega$ (by Bolzano–Weierstrass: any infinite subset of a compact set $K \subset \Omega$ has an element $z_0 \in K \subset \Omega$ belonging to $P'$).
 - **Countability:** Since every open set $\Omega \subset \mathbb{C}$ is a countable union of compact subsets, every closed discrete subset of $\Omega$ is finite or countably infinite.
 
 ## Notes
