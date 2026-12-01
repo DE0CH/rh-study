@@ -3,10 +3,10 @@ id: def-accumulation-point
 title: Accumulation point (limit point) and discrete set
 type: def
 status: verified
-depends_on: []
+depends_on:
+  - def-open-disc
 symbols:
   - "S': derived set (set of all accumulation points of S)"
-  - "D^*(z_0, \\varepsilon): punctured open disc \\{z \\in \\mathbb{C} : 0 < |z - z_0| < \\varepsilon\\}"
 ---
 
 ## Intuition
@@ -17,7 +17,7 @@ An **accumulation point** of a set $S \subset \mathbb{C}$ is a point $z_0$ where
 
 Let $S \subset \mathbb{C}$ (more generally, a subset of a metric or topological space $X$) and let $z_0 \in \mathbb{C}$.
 
-1. $z_0$ is an **accumulation point** (also called a **limit point** or **cluster point**) of $S$ if every punctured open disc around $z_0$ meets $S$:
+1. $z_0$ is an **accumulation point** (also called a **limit point** or **cluster point**) of $S$ if every [[def-open-disc|punctured open disc]] around $z_0$ meets $S$:
    $$\forall \varepsilon > 0,\qquad D^*(z_0, \varepsilon) \cap S = \{z \in S : 0 < |z - z_0| < \varepsilon\} \ne \emptyset.$$
    (In a general topological space $X$: every open neighborhood $U \ni z_0$ satisfies $(U \setminus \{z_0\}) \cap S \ne \emptyset$.)
 2. A point $z_0 \in S$ that is **not** an accumulation point of $S$ is an **isolated point** of $S$: there exists $\varepsilon > 0$ such that $D(z_0, \varepsilon) \cap S = \{z_0\}$.

@@ -5,6 +5,7 @@ type: def
 status: verified
 depends_on:
   - def-holomorphic
+  - def-open-disc
 symbols:
   - "\\operatorname{Res}_{z=z_0} f(z): residue of f at z_0 (coefficient a_{-1} of (z-z_0)^{-1})"
 ---
@@ -15,7 +16,7 @@ When a function is [[def-holomorphic]] everywhere near $z_0$ except possibly at 
 
 ## Statement
 
-A point $z_0 \in \mathbb{C}$ is an **isolated singularity** of $f$ if there exists $r > 0$ such that $f$ is holomorphic on the punctured disc $D^*(z_0, r) = \{z \in \mathbb{C} : 0 < |z - z_0| < r\}$.
+A point $z_0 \in \mathbb{C}$ is an **isolated singularity** of $f$ if there exists $r > 0$ such that $f$ is holomorphic on the [[def-open-disc|punctured open disc]] $D^*(z_0, r) = \{z \in \mathbb{C} : 0 < |z - z_0| < r\}$.
 
 On $D^*(z_0, r)$, $f$ admits a unique **Laurent expansion**
 
