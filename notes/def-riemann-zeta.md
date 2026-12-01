@@ -6,6 +6,7 @@ status: verified
 depends_on:
   - def-zeta-dirichlet
   - thm-analytic-continuation
+  - thm-identity-complex
 symbols:
   - "\\zeta(s): Riemann zeta function, meromorphic on \\mathbb{C} with a unique simple pole at s = 1"
   - "\\eta(s): Dirichlet eta (alternating zeta) function \\sum_{n=1}^\\infty (-1)^{n-1} n^{-s}"
@@ -13,7 +14,7 @@ symbols:
 
 ## Intuition
 
-The Dirichlet series $\sum_{n=1}^\infty n^{-s}$ only converges for $\operatorname{Re}(s) > 1$, yet by the identity theorem of complex analysis there is a **unique** meromorphic function on all of $\mathbb{C}$ agreeing with it there. That globally extended function is the Riemann zeta function $\zeta(s)$—the object whose zeros [[conj-riemann-hypothesis]] describes.
+The Dirichlet series $\sum_{n=1}^\infty n^{-s}$ only converges for $\operatorname{Re}(s) > 1$, yet by [[thm-identity-complex]] there is a **unique** meromorphic function on all of $\mathbb{C}$ agreeing with it there. That globally extended function is the Riemann zeta function $\zeta(s)$—the object whose zeros [[conj-riemann-hypothesis]] describes.
 
 ## Statement
 
@@ -31,7 +32,7 @@ $$\zeta(s) = \frac{1}{1 - 2^{1-s}} \sum_{n=1}^{\infty} \frac{(-1)^{n-1}}{n^s} = 
 ## Proof
 
 - **Uniqueness of $\zeta(s)$ on $\mathbb{C}$:** {
-  - Any two meromorphic functions on the connected open set $\mathbb{C}$ that agree on the non-empty open half-plane $\{\operatorname{Re}(s) > 1\}$ must coincide identically on $\mathbb{C}$ by the identity theorem for holomorphic functions.
+  - Any two meromorphic functions on the connected open set $\mathbb{C}$ that agree on the non-empty open half-plane $\{\operatorname{Re}(s) > 1\}$ must coincide identically on $\mathbb{C}$ by [[thm-identity-complex]].
   - Existence is provided by [[thm-analytic-continuation]].
 }
 - **Validity of the Dirichlet eta representation on $\operatorname{Re}(s) > 0$:** {

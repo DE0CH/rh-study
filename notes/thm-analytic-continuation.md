@@ -7,6 +7,7 @@ depends_on:
   - def-zeta-dirichlet
   - def-gamma
   - lem-theta-modular
+  - thm-identity-complex
 symbols:
   - "\\operatorname{Res}_{s=1} \\zeta(s) = 1: residue at the unique pole"
 ---
@@ -37,7 +38,7 @@ $$\pi^{-s/2}\Gamma\!\left(\frac{s}{2}\right)\zeta(s) = \frac{1}{s(s-1)} + \int_1
 }
 - Observe global convergence of the remaining integral and extract the pole structure of $\zeta(s)$. {
   - Since $\psi_\theta(x) = O(e^{-\pi x})$ as $x \to \infty$, the integral $\int_1^\infty \psi_\theta(x)(x^{s/2-1} + x^{(1-s)/2-1})\,dx$ converges uniformly on every vertical strip $|\operatorname{Re}(s)| \le R$, hence defines an **entire** function of $s$.
-  - Dividing by $\pi^{-s/2}\Gamma(s/2)$ (which is non-vanishing by [[def-gamma]]) gives a meromorphic continuation of $\zeta(s)$ to $\mathbb{C}$.
+  - Dividing by $\pi^{-s/2}\Gamma(s/2)$ (which is non-vanishing by [[def-gamma]]) gives a meromorphic continuation of $\zeta(s)$ to $\mathbb{C}$, unique by [[thm-identity-complex]].
   - At $s = 0$, the simple pole of $\frac{1}{s(s-1)}$ cancels the simple pole of $\Gamma(s/2)$, leaving $\zeta(0) = -\frac{1}{2}$ holomorphic.
   - At $s = 1$, $\pi^{-1/2}\Gamma(1/2) = 1$, so $\zeta(s)$ has a simple pole with residue $1$.
 }
