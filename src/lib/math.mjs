@@ -170,3 +170,100 @@ export function findHardyZeros(tMin, tMax, steps = 400) {
   }
   return zeros;
 }
+
+/**
+ * Compute partial sums S_k(s) = sum_{n=1}^k n^{-s} for k = 1..N, where s = sigma + i*t.
+ * Returns array of { n, re, im, termMag } plus the final value.
+ */
+export function dirichletPartialSums(sigma, t, N) {
+  const count = Math.max(1, Math.min(2000, Math.floor(N)));
+  const points = [];
+  let re = 0;
+  let im = 0;
+
+  for (let n = 1; n <= count; n += 1) {
+    const logN = Math.log(n);
+    const mag = Math.exp(-sigma * logN);
+    const angle = -t * logN;
+    re += mag * Math.cos(angle);
+    im += mag * Math.sin(angle);
+    points.push({ n, re, im, termMag: mag });
+  }
+
+  return {
+    points,
+    re,
+    im,
+    abs: Math.hypot(re, im),
+    lastTermMag: points[points.length - 1].termMag,
+  };
+}
+
+// Complex arithmetic helpers for Euler-Maclaurin evaluation of zeta(s)
+function cAdd(a, b) {
+  return [a[0] + b[0], a[1] + b[1]];
+}
+function cMul(a, b) {
+  return [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
+}
+function cDiv(a, b) {
+  const d = b[0] * b[0] + b[1] * b[1];
+  return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d];
+}
+function cPowRealBase(base, expRe, expIm) {
+  const ln = Math.log(base);
+  const mag = Math.exp(expRe * ln);
+  const ang = expIm * ln;
+  return [mag * Math.cos(ang), mag * Math.sin(ang)];
+}
+
+// B_{2k} / (2k)! for k = 1..6
+const BERNOULLI_OVER_FACT = [
+  1 / 12,          // B_2 / 2!
+  -1 / 720,        // B_4 / 4!
+  1 / 30240,       // B_6 / 6!
+  -1 / 1209600,    // B_8 / 8!
+  1 / 47900160,    // B_10 / 10!
+  -691 / 1307674368000, // B_12 / 12!
+];
+
+/**
+ * High-accuracy evaluation of zeta(sigma + i*t) via Euler-Maclaurin summation
+ * (valid for all s != 1, accurate to < 1e-10 for |t| <= 40, sigma >= -1).
+ */
+export function zetaEulerMaclaurin(sigma, t) {
+  if (Math.abs(sigma - 1) < 1e-12 && Math.abs(t) < 1e-12) {
+    return { re: NaN, im: NaN, abs: Infinity };
+  }
+  const M = 24;
+  let sum = [0, 0];
+  for (let n = 1; n < M; n += 1) {
+    sum = cAdd(sum, cPowRealBase(n, -sigma, -t));
+  }
+
+  // M^{1-s} / (s - 1)
+  const m1ms = cPowRealBase(M, 1 - sigma, -t);
+  sum = cAdd(sum, cDiv(m1ms, [sigma - 1, t]));
+
+  // 0.5 * M^{-s}
+  const mms = cPowRealBase(M, -sigma, -t);
+  sum = cAdd(sum, [0.5 * mms[0], 0.5 * mms[1]]);
+
+  // Bernoulli correction terms: sum_{k=1}^6 (B_{2k}/(2k)!) * s(s+1)...(s+2k-2) * M^{-s-2k+1}
+  let rising = [sigma, t]; // starts at s for k=1
+  const invM2 = 1 / (M * M);
+  let mFactor = [mms[0] / M, mms[1] / M]; // M^{-s - 1} for k=1
+
+  for (let k = 1; k <= BERNOULLI_OVER_FACT.length; k += 1) {
+    if (k > 1) {
+      rising = cMul(rising, [sigma + 2 * k - 3, t]);
+      rising = cMul(rising, [sigma + 2 * k - 2, t]);
+      mFactor = [mFactor[0] * invM2, mFactor[1] * invM2];
+    }
+    const c = BERNOULLI_OVER_FACT[k - 1];
+    const prod = cMul(rising, mFactor);
+    sum = cAdd(sum, [c * prod[0], c * prod[1]]);
+  }
+
+  return { re: sum[0], im: sum[1], abs: Math.hypot(sum[0], sum[1]) };
+}

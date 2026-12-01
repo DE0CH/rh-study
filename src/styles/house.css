@@ -932,6 +932,19 @@ select:focus-visible {
   }
 }
 
+.controls-grid-3 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+@media (min-width: 900px) {
+  .controls-grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 .control-field {
   display: flex;
   flex-direction: column;

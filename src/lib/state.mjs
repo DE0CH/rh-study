@@ -139,6 +139,9 @@ export function serializeState(state) {
     toyBeta: state.toyBeta,
     hardyWindow: state.hardyWindow,
     hardyCursorT: state.hardyCursorT,
+    dirichletSigma: state.dirichletSigma,
+    dirichletT: state.dirichletT,
+    dirichletN: state.dirichletN,
   });
 }
 
@@ -182,6 +185,18 @@ export function deserializeState(rawJson, graph, baseState) {
       typeof parsed.hardyCursorT === 'number' && Number.isFinite(parsed.hardyCursorT)
         ? parsed.hardyCursorT
         : baseState.hardyCursorT;
+    const dirichletSigma =
+      typeof parsed.dirichletSigma === 'number' && parsed.dirichletSigma >= 0.5 && parsed.dirichletSigma <= 3.0
+        ? parsed.dirichletSigma
+        : baseState.dirichletSigma;
+    const dirichletT =
+      typeof parsed.dirichletT === 'number' && parsed.dirichletT >= 0 && parsed.dirichletT <= 30
+        ? parsed.dirichletT
+        : baseState.dirichletT;
+    const dirichletN =
+      typeof parsed.dirichletN === 'number' && parsed.dirichletN >= 1 && parsed.dirichletN <= 500
+        ? parsed.dirichletN
+        : baseState.dirichletN;
 
     return {
       ...baseState,
@@ -196,6 +211,9 @@ export function deserializeState(rawJson, graph, baseState) {
       toyBeta,
       hardyWindow,
       hardyCursorT,
+      dirichletSigma,
+      dirichletT,
+      dirichletN,
     };
   } catch {
     return baseState;

@@ -21,10 +21,12 @@ import {
 } from './lib/state.mjs';
 import {
   chebyshevPsi,
+  dirichletPartialSums,
   explicitFormulaPsi,
   findHardyZeros,
   hardyZ,
   riemannSiegelTheta,
+  zetaEulerMaclaurin,
 } from './lib/math.mjs';
 import { escapeHtml, renderInline, renderRichMarkdown, renderTex } from './lib/render.mjs';
 
@@ -71,10 +73,14 @@ const baseState = {
   collapsedSteps: makeInitialCollapsed(graph),
   dagSelectedId: defaultActiveId,
   dagFilter: 'all',
-  // Toy 1 state
+  // Toy 1 state (Dirichlet partial sums)
+  dirichletSigma: 1.5,
+  dirichletT: 5.0,
+  dirichletN: 40,
+  // Toy 2 state (Explicit formula)
   toyNumZeros: 20,
   toyBeta: 0.5,
-  // Toy 2 state
+  // Toy 3 state (Hardy Z)
   hardyWindow: 0,
   hardyCursorT: 14.13,
 };
@@ -806,6 +812,162 @@ function renderNotationView() {
 
 // ---------- Toys View (Interactive Math Widgets) ----------
 
+function formatComplex(re, im) {
+  if (!Number.isFinite(re) || !Number.isFinite(im)) return '∞';
+  const sign = im >= 0 ? '+' : '−';
+  return `${re.toFixed(4)} ${sign} ${Math.abs(im).toFixed(4)}i`;
+}
+
+function renderDirichletSumPlots() {
+  const sigma = state.dirichletSigma;
+  const t = state.dirichletT;
+  const N = state.dirichletN;
+
+  const partial = dirichletPartialSums(sigma, t, N);
+  const converges = sigma > 1.0001;
+  const trueZeta = zetaEulerMaclaurin(sigma, t);
+  const errNow = Number.isFinite(trueZeta.re)
+    ? Math.hypot(partial.re - trueZeta.re, partial.im - trueZeta.im)
+    : Infinity;
+  const tailBound = converges ? Math.pow(N, 1 - sigma) / (sigma - 1) : Infinity;
+
+  // Plot A: Complex-plane spiral S_1(s) -> S_N(s)
+  const W = 540;
+  const H = 340;
+  const padL = 48;
+  const padR = 16;
+  const padT = 18;
+  const padB = 34;
+
+  const allRe = partial.points.map((p) => p.re);
+  const allIm = partial.points.map((p) => p.im);
+  allRe.push(0, 1);
+  allIm.push(0);
+  if (Number.isFinite(trueZeta.re) && Math.abs(trueZeta.re) < 50 && Math.abs(trueZeta.im) < 50) {
+    allRe.push(trueZeta.re);
+    allIm.push(trueZeta.im);
+  }
+
+  let minRe = Math.min(...allRe);
+  let maxRe = Math.max(...allRe);
+  let minIm = Math.min(...allIm);
+  let maxIm = Math.max(...allIm);
+  const spanRe = Math.max(0.4, maxRe - minRe);
+  const spanIm = Math.max(0.4, maxIm - minIm);
+  minRe -= spanRe * 0.12;
+  maxRe += spanRe * 0.12;
+  minIm -= spanIm * 0.12;
+  maxIm += spanIm * 0.12;
+
+  const sx = (x) => padL + ((x - minRe) / (maxRe - minRe)) * (W - padL - padR);
+  const sy = (y) => H - padB - ((y - minIm) / (maxIm - minIm)) * (H - padT - padB);
+
+  const pathPts = partial.points.map((p) => `${sx(p.re).toFixed(1)},${sy(p.im).toFixed(1)}`).join(' ');
+
+  const gridA = [];
+  for (let i = 0; i <= 4; i += 1) {
+    const xv = minRe + (i / 4) * (maxRe - minRe);
+    const px = sx(xv).toFixed(1);
+    gridA.push(
+      `<line x1="${px}" y1="${padT}" x2="${px}" y2="${H - padB}" stroke="var(--rule)" stroke-width="1" />`,
+      `<text x="${px}" y="${H - 12}" text-anchor="middle" fill="var(--muted)" font-family="var(--num)" font-size="11">${xv.toFixed(2)}</text>`
+    );
+    const yv = minIm + (i / 4) * (maxIm - minIm);
+    const py = sy(yv).toFixed(1);
+    gridA.push(
+      `<line x1="${padL}" y1="${py}" x2="${W - padR}" y2="${py}" stroke="var(--rule)" stroke-width="1" />`,
+      `<text x="${padL - 6}" y="${Number(py) + 4}" text-anchor="end" fill="var(--muted)" font-family="var(--num)" font-size="11">${yv.toFixed(2)}</text>`
+    );
+  }
+
+  const zeroAxes = [];
+  if (minRe < 0 && maxRe > 0) {
+    const zx = sx(0).toFixed(1);
+    zeroAxes.push(`<line x1="${zx}" y1="${padT}" x2="${zx}" y2="${H - padB}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3" />`);
+  }
+  if (minIm < 0 && maxIm > 0) {
+    const zy = sy(0).toFixed(1);
+    zeroAxes.push(`<line x1="${padL}" y1="${zy}" x2="${W - padR}" y2="${zy}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3" />`);
+  }
+
+  const targetMark =
+    Number.isFinite(trueZeta.re) && trueZeta.re >= minRe && trueZeta.re <= maxRe && trueZeta.im >= minIm && trueZeta.im <= maxIm
+      ? (() => {
+          const tx = sx(trueZeta.re);
+          const ty = sy(trueZeta.im);
+          return `
+            <line x1="${(tx - 7).toFixed(1)}" y1="${ty.toFixed(1)}" x2="${(tx + 7).toFixed(1)}" y2="${ty.toFixed(1)}" stroke="var(--st-ok)" stroke-width="2" />
+            <line x1="${tx.toFixed(1)}" y1="${(ty - 7).toFixed(1)}" x2="${tx.toFixed(1)}" y2="${(ty + 7).toFixed(1)}" stroke="var(--st-ok)" stroke-width="2" />
+          `;
+        })()
+      : '';
+
+  const startX = sx(1).toFixed(1);
+  const startY = sy(0).toFixed(1);
+  const endX = sx(partial.re).toFixed(1);
+  const endY = sy(partial.im).toFixed(1);
+
+  const svgComplex = `
+    <svg class="plot-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Complex plane trajectory of partial sums S_1(s) through S_N(s)">
+      ${gridA.join('')}
+      ${zeroAxes.join('')}
+      <polyline fill="none" stroke="${converges ? 'var(--st-info)' : 'var(--st-bad)'}" stroke-width="1.75" points="${pathPts}" />
+      <rect x="${Number(startX) - 3.5}" y="${Number(startY) - 3.5}" width="7" height="7" fill="var(--ink)" />
+      ${targetMark}
+      <rect x="${Number(endX) - 4.5}" y="${Number(endY) - 4.5}" width="9" height="9" fill="${converges ? 'var(--st-info)' : 'var(--st-bad)'}" stroke="var(--panel)" stroke-width="1.5" />
+    </svg>
+  `;
+
+  // Plot B: Distance |S_k(s) - zeta(s)| (or |S_k(s)| when s=1) as k runs from 1..N
+  const WB = 540;
+  const HB = 340;
+  const metricVals = partial.points.map((p) =>
+    Number.isFinite(trueZeta.re)
+      ? Math.hypot(p.re - trueZeta.re, p.im - trueZeta.im)
+      : Math.hypot(p.re, p.im)
+  );
+  const maxY = Math.max(0.1, ...metricVals) * 1.1;
+  const sxB = (k) => padL + ((k - 1) / Math.max(1, N - 1)) * (WB - padL - padR);
+  const syB = (v) => HB - padB - (v / maxY) * (HB - padT - padB);
+
+  const errPts = metricVals.map((v, idx) => `${sxB(idx + 1).toFixed(1)},${syB(v).toFixed(1)}`).join(' ');
+  const gridB = [];
+  for (let i = 0; i <= 4; i += 1) {
+    const k = Math.round(1 + (i / 4) * (N - 1));
+    const px = sxB(k).toFixed(1);
+    gridB.push(
+      `<line x1="${px}" y1="${padT}" x2="${px}" y2="${HB - padB}" stroke="var(--rule)" stroke-width="1" />`,
+      `<text x="${px}" y="${HB - 12}" text-anchor="middle" fill="var(--muted)" font-family="var(--num)" font-size="11">${k}</text>`
+    );
+    const yv = (i / 4) * maxY;
+    const py = syB(yv).toFixed(1);
+    gridB.push(
+      `<line x1="${padL}" y1="${py}" x2="${WB - padR}" y2="${py}" stroke="var(--rule)" stroke-width="1" />`,
+      `<text x="${padL - 6}" y="${Number(py) + 4}" text-anchor="end" fill="var(--muted)" font-family="var(--num)" font-size="11">${yv.toFixed(2)}</text>`
+    );
+  }
+
+  const svgError = `
+    <svg class="plot-svg" viewBox="0 0 ${WB} ${HB}" role="img" aria-label="Distance from partial sum S_k(s) to zeta(s) versus k">
+      ${gridB.join('')}
+      <polyline fill="none" stroke="${converges ? 'var(--ink)' : 'var(--st-bad)'}" stroke-width="2" points="${errPts}" />
+    </svg>
+  `;
+
+  return {
+    sigma,
+    t,
+    N,
+    converges,
+    partial,
+    trueZeta,
+    errNow,
+    tailBound,
+    svgComplex,
+    svgError,
+  };
+}
+
 function renderExplicitFormulaPlot() {
   const N = state.toyNumZeros;
   const beta = state.toyBeta;
@@ -940,7 +1102,67 @@ function renderHardyZPlot() {
   };
 }
 
+function renderDirichletDynamicHtml(ds) {
+  return `
+    <div class="plate-row">
+      <div class="plate">
+        <span class="plate-label">s = σ + it</span>
+        <span class="plate-val">${ds.sigma.toFixed(2)} + ${ds.t.toFixed(2)}i</span>
+      </div>
+      <div class="plate">
+        <span class="plate-label">S<sub>${ds.N}</sub>(s)</span>
+        <span class="plate-val">${formatComplex(ds.partial.re, ds.partial.im)}</span>
+      </div>
+      <div class="plate">
+        <span class="plate-label">True ζ(s)</span>
+        <span class="plate-val">${formatComplex(ds.trueZeta.re, ds.trueZeta.im)}</span>
+      </div>
+      <div class="plate${!ds.converges ? ' is-alert' : ''}">
+        <span class="plate-label">${ds.converges ? '|S_N(s) − ζ(s)|' : 'Status'}</span>
+        <span class="plate-val">${ds.converges ? ds.errNow.toFixed(4) : 'Diverges (σ ≤ 1)'}</span>
+      </div>
+      <div class="plate">
+        <span class="plate-label">Last term N<sup>−σ</sup></span>
+        <span class="plate-val">${ds.partial.lastTermMag.toFixed(4)}</span>
+      </div>
+    </div>
+
+    <div class="controls-grid">
+      <div class="plot-frame">
+        <div class="section-title" style="margin:4px 0 6px 4px;">Partial sums S<sub>1</sub>(s) → S<sub>${ds.N}</sub>(s) in ℂ (Re vs. Im)</div>
+        ${ds.svgComplex}
+        <div class="plot-legend">
+          <span><span class="swatch" style="background:var(--ink);height:7px;width:7px;"></span>Start S₁ = 1</span>
+          <span><span class="swatch" style="background:${ds.converges ? 'var(--st-info)' : 'var(--st-bad)'};"></span>Path S_k(s)</span>
+          <span><span class="swatch" style="background:var(--st-ok);"></span>True ζ(s) (Euler–Maclaurin)</span>
+        </div>
+      </div>
+
+      <div class="plot-frame">
+        <div class="section-title" style="margin:4px 0 6px 4px;">Distance |S<sub>k</sub>(s) − ζ(s)| vs. k (1 to ${ds.N})${ds.converges ? ` — tail bound ${ds.tailBound.toFixed(3)}` : ''}</div>
+        ${ds.svgError}
+        <div class="plot-legend">
+          <span><span class="swatch" style="background:${ds.converges ? 'var(--ink)' : 'var(--st-bad)'};"></span>|S_k(s) − ζ(s)|</span>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function updateDirichletLiveOnly() {
+  const ds = renderDirichletSumPlots();
+  const box = document.getElementById('dirichlet-live-output');
+  if (box) box.innerHTML = renderDirichletDynamicHtml(ds);
+  const ls = document.getElementById('val-d-sigma');
+  if (ls) ls.textContent = `σ = ${ds.sigma.toFixed(2)}${ds.converges ? '' : ' (σ ≤ 1)'}`;
+  const lt = document.getElementById('val-d-t');
+  if (lt) lt.textContent = `t = ${ds.t.toFixed(2)}`;
+  const ln = document.getElementById('val-d-n');
+  if (ln) ln.textContent = `N = ${ds.N}`;
+}
+
 function renderToysView() {
+  const ds = renderDirichletSumPlots();
   const ef = renderExplicitFormulaPlot();
   const hz = renderHardyZPlot();
 
@@ -948,7 +1170,74 @@ function renderToysView() {
     <section class="sheet">
       <div class="sheet-header">
         <div>
-          <h1 class="note-title">Toy 1: Explicit formula &amp; off-line zero stress test</h1>
+          <h1 class="note-title">Toy 1: Dirichlet partial sums S<sub>N</sub>(s) = Σ n<sup>−s</sup></h1>
+          <p style="font-size:var(--t-label);color:var(--muted);margin-top:4px;">
+            Slide ${renderTex('s = \\sigma + it')} and ${renderTex('N')} to watch ${renderTex('S_N(s) = \\sum_{n=1}^{N} n^{-s}')} spiral toward ${renderTex('\\zeta(s)')} for ${renderTex('\\sigma > 1')} — or drag ${renderTex('\\sigma \\le 1')} to watch the series fail to converge.
+          </p>
+        </div>
+        <button type="button" class="btn" data-open-note="def-zeta-dirichlet">Open note</button>
+      </div>
+      <div class="sheet-body">
+        <div class="controls-grid-3">
+          <div class="control-field">
+            <label class="control-label" for="slider-d-sigma">
+              <span>Real part σ = Re(s)</span>
+              <strong id="val-d-sigma">σ = ${ds.sigma.toFixed(2)}${ds.converges ? '' : ' (σ ≤ 1)'}</strong>
+            </label>
+            <input id="slider-d-sigma" class="range-input" type="range" min="0.50" max="3.00" step="0.05" value="${ds.sigma.toFixed(2)}" />
+            <div class="seg-group">
+              ${[0.5, 1.05, 1.25, 1.5, 2.0, 3.0]
+                .map(
+                  (v) =>
+                    `<button type="button" class="seg-btn${Math.abs(ds.sigma - v) < 0.01 ? ' is-active' : ''}" data-set-dsigma="${v}">${v.toFixed(2)}</button>`
+                )
+                .join('')}
+            </div>
+          </div>
+
+          <div class="control-field">
+            <label class="control-label" for="slider-d-t">
+              <span>Imaginary part t = Im(s)</span>
+              <strong id="val-d-t">t = ${ds.t.toFixed(2)}</strong>
+            </label>
+            <input id="slider-d-t" class="range-input" type="range" min="0.00" max="30.00" step="0.25" value="${ds.t.toFixed(2)}" />
+            <div class="seg-group">
+              ${[0, 2, 5, 14.13, 21.02]
+                .map(
+                  (v) =>
+                    `<button type="button" class="seg-btn${Math.abs(ds.t - v) < 0.15 ? ' is-active' : ''}" data-set-dt="${v}">${v === 0 ? '0' : v.toFixed(2)}</button>`
+                )
+                .join('')}
+            </div>
+          </div>
+
+          <div class="control-field">
+            <label class="control-label" for="slider-d-n">
+              <span>Terms N</span>
+              <strong id="val-d-n">N = ${ds.N}</strong>
+            </label>
+            <input id="slider-d-n" class="range-input" type="range" min="1" max="500" step="1" value="${ds.N}" />
+            <div class="seg-group">
+              ${[5, 20, 50, 150, 500]
+                .map(
+                  (v) =>
+                    `<button type="button" class="seg-btn${ds.N === v ? ' is-active' : ''}" data-set-dn="${v}">${v}</button>`
+                )
+                .join('')}
+            </div>
+          </div>
+        </div>
+
+        <div id="dirichlet-live-output">
+          ${renderDirichletDynamicHtml(ds)}
+        </div>
+      </div>
+    </section>
+
+    <section class="sheet">
+      <div class="sheet-header">
+        <div>
+          <h1 class="note-title">Toy 2: Explicit formula &amp; off-line zero stress test</h1>
           <p style="font-size:var(--t-label);color:var(--muted);margin-top:4px;">
             Compare exact Chebyshev ${renderTex('\\psi(x)')} with ${renderTex('x - \\sum_{n=1}^{N} (x^{\\rho_n}/\\rho_n + x^{\\bar{\\rho}_n}/\\bar{\\rho}_n)')}.
             Drag ${renderTex('\\beta_1')} away from ${renderTex('0.50')} to see how a single off-line zero quadruple wrecks the square-root error bound.
@@ -1024,7 +1313,7 @@ function renderToysView() {
     <section class="sheet">
       <div class="sheet-header">
         <div>
-          <h1 class="note-title">Toy 2: Hardy's Z(t) critical-line zero detector</h1>
+          <h1 class="note-title">Toy 3: Hardy's Z(t) critical-line zero detector</h1>
           <p style="font-size:var(--t-label);color:var(--muted);margin-top:4px;">
             ${renderTex('Z(t) = e^{i\\theta(t)}\\zeta(\\tfrac{1}{2} + it)')} is real for real ${renderTex('t')}, so every sign change (green square) certifies a zero on ${renderTex('\\operatorname{Re}(s) = \\tfrac{1}{2}')}.
           </p>
@@ -1180,7 +1469,7 @@ function renderApp({ preserveScrollY = null } = {}) {
             <button type="button" class="nav-tab${state.tab === 'reader' ? ' is-active' : ''}" data-tab="reader">Reader</button>
             <button type="button" class="nav-tab${state.tab === 'graph' ? ' is-active' : ''}" data-tab="graph">Graph <span class="nav-count">${graph.notes.length}</span></button>
             <button type="button" class="nav-tab${state.tab === 'notation' ? ' is-active' : ''}" data-tab="notation">Notation <span class="nav-count">${graph.symbols.length}</span></button>
-            <button type="button" class="nav-tab${state.tab === 'toys' ? ' is-active' : ''}" data-tab="toys">Toys <span class="nav-count">2</span></button>
+            <button type="button" class="nav-tab${state.tab === 'toys' ? ' is-active' : ''}" data-tab="toys">Toys <span class="nav-count">3</span></button>
           </div>
         </nav>
         <div class="status-legend" aria-label="Status key">
@@ -1462,7 +1751,62 @@ function bindEvents() {
     });
   });
 
-  // Toys interactions
+  // Toys interactions (Dirichlet partial sums — update DOM in place for smooth continuous drag!)
+  const sliderDSigma = app.querySelector('#slider-d-sigma');
+  if (sliderDSigma) {
+    sliderDSigma.addEventListener('input', (e) => {
+      state.dirichletSigma = Number(e.target.value);
+      persistState();
+      updateDirichletLiveOnly();
+    });
+  }
+
+  const sliderDT = app.querySelector('#slider-d-t');
+  if (sliderDT) {
+    sliderDT.addEventListener('input', (e) => {
+      state.dirichletT = Number(e.target.value);
+      persistState();
+      updateDirichletLiveOnly();
+    });
+  }
+
+  const sliderDN = app.querySelector('#slider-d-n');
+  if (sliderDN) {
+    sliderDN.addEventListener('input', (e) => {
+      state.dirichletN = Number(e.target.value);
+      persistState();
+      updateDirichletLiveOnly();
+    });
+  }
+
+  app.querySelectorAll('[data-set-dsigma]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const savedY = window.scrollY;
+      state.dirichletSigma = Number(el.getAttribute('data-set-dsigma'));
+      persistState();
+      renderApp({ preserveScrollY: savedY });
+    });
+  });
+
+  app.querySelectorAll('[data-set-dt]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const savedY = window.scrollY;
+      state.dirichletT = Number(el.getAttribute('data-set-dt'));
+      persistState();
+      renderApp({ preserveScrollY: savedY });
+    });
+  });
+
+  app.querySelectorAll('[data-set-dn]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const savedY = window.scrollY;
+      state.dirichletN = Number(el.getAttribute('data-set-dn'));
+      persistState();
+      renderApp({ preserveScrollY: savedY });
+    });
+  });
+
+  // Toys interactions (Explicit formula & Hardy Z)
   const sliderZeros = app.querySelector('#slider-zeros');
   if (sliderZeros) {
     sliderZeros.addEventListener('input', (e) => {

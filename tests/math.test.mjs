@@ -2,10 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   chebyshevPsi,
+  dirichletPartialSums,
   explicitFormulaPsi,
   FIRST_50_ZEROS,
   findHardyZeros,
   hardyZ,
+  zetaEulerMaclaurin,
 } from '../src/lib/math.mjs';
 
 test('chebyshevPsi matches exact values for small x', () => {
@@ -40,4 +42,26 @@ test('findHardyZeros locates the first five critical-line zeros accurately', () 
     );
   }
   assert.ok(Math.abs(hardyZ(FIRST_50_ZEROS[0])) < 0.05);
+});
+
+test('zetaEulerMaclaurin matches exact values and first non-trivial zero', () => {
+  const z2 = zetaEulerMaclaurin(2, 0);
+  assert.ok(Math.abs(z2.re - (Math.PI * Math.PI) / 6) < 1e-12);
+  assert.ok(Math.abs(z2.im) < 1e-12);
+
+  const z0 = zetaEulerMaclaurin(0, 0);
+  assert.ok(Math.abs(z0.re + 0.5) < 1e-11);
+
+  const rho1 = zetaEulerMaclaurin(0.5, FIRST_50_ZEROS[0]);
+  assert.ok(rho1.abs < 1e-6, `expected near-zero at rho_1, got ${rho1.abs}`);
+});
+
+test('dirichletPartialSums converges toward zeta(s) for Re(s) > 1', () => {
+  const trueVal = zetaEulerMaclaurin(1.5, 4.0);
+  const s10 = dirichletPartialSums(1.5, 4.0, 10);
+  const s300 = dirichletPartialSums(1.5, 4.0, 300);
+  const err10 = Math.hypot(s10.re - trueVal.re, s10.im - trueVal.im);
+  const err300 = Math.hypot(s300.re - trueVal.re, s300.im - trueVal.im);
+  assert.ok(err300 < err10, `expected error to shrink (${err300} vs ${err10})`);
+  assert.ok(err300 < 0.08, `expected tight partial sum at N=300, got ${err300}`);
 });
