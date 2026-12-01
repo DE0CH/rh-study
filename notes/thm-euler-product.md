@@ -11,7 +11,7 @@ symbols:
 
 ## Intuition
 
-Unique prime factorization turns the additive sum over all integers $n \ge 1$ into a product over primes $p$. Because a convergent infinite product of nonzero factors cannot vanish, $\zeta(s)$ has **no zeros** anywhere in $\operatorname{Re}(s) > 1$.
+Unique prime factorization turns the additive sum over all integers $n \ge 1$ into a product over primes $p$. Because a convergent infinite product of nonzero factors cannot vanish, $\zeta(s) \ne 0$ for all $s \in \mathbb{C}$ with $\operatorname{Re}(s) > 1$.
 
 ## Statement
 
@@ -31,7 +31,7 @@ and consequently $\zeta(s) \ne 0$ for all $s \in \mathbb{C}$ with $\operatorname
   - Every integer $n \le X$ lies in $S(X)$, so
     $$\left| \zeta(s) - \prod_{p \le X} (1 - p^{-s})^{-1} \right| = \left| \sum_{n \notin S(X)} n^{-s} \right| \le \sum_{n > X} n^{-\sigma} \longrightarrow 0 \quad (X \to \infty).$$
 }
-- Deduce non-vanishing on $\operatorname{Re}(s) > 1$. {
+- Deduce non-vanishing for all $s \in \mathbb{C}$ with $\operatorname{Re}(s) > 1$. {
   - Write $\prod_p (1 - p^{-s})^{-1} = \exp\!\left(\sum_p -\log(1 - p^{-s})\right)$.
   - Since $|\log(1 - z)| \le 2|z|$ for $|z| \le \frac{1}{2}$ and $\sum_p p^{-\sigma} < \infty$, the exponent converges absolutely to a finite complex number, so its exponential cannot be $0$.
 }

@@ -17,9 +17,9 @@ An **accumulation point** of a set $S \subset \mathbb{C}$ is a point $z_0 \in \m
 
 Let $S \subset \mathbb{C}$ (more generally, a subset of a metric or topological space $X$) and let $z_0 \in \mathbb{C}$.
 
-1. $z_0$ is an **accumulation point** (also called a **limit point** or **cluster point**) of $S$ if every [[def-open-disc|punctured open disc]] around $z_0$ meets $S$:
+1. $z_0$ is an **accumulation point** (also called a **limit point** or **cluster point**) of $S$ if every [[def-open-disc|punctured open disc]] centered at $z_0$ meets $S$:
    $$\forall \varepsilon > 0,\qquad D^*(z_0, \varepsilon) \cap S = \{z \in S : 0 < |z - z_0| < \varepsilon\} \ne \emptyset.$$
-   (In a general topological space $X$: every open neighborhood $U \ni z_0$ satisfies $(U \setminus \{z_0\}) \cap S \ne \emptyset$.)
+   (In a general topological space $X$: for every open set $U \subset X$ with $z_0 \in U$, $(U \setminus \{z_0\}) \cap S \ne \emptyset$.)
 2. The **derived set** of $S$, denoted $S'$, is the set of all accumulation points of $S$:
    $$S' = \{z_0 \in \mathbb{C} : z_0 \text{ is an accumulation point of } S\}.$$
 3. A point $z_0 \in S$ that is **not** an accumulation point of $S$ (i.e. $z_0 \in S \setminus S'$) is an **isolated point** of $S$: there exists $\varepsilon > 0$ such that $D(z_0, \varepsilon) \cap S = \{z_0\}$.
@@ -32,10 +32,10 @@ Let $S \subset \mathbb{C}$ (more generally, a subset of a metric or topological 
 
 ## Notes
 
-- **Three concrete examples in $\mathbb{C}$:**
-  - $S = \{1/n : n \in \mathbb{Z}_{\ge 1}\}$: its derived set is $S' = \{0\}$ (note $0 \notin S$). Thus $S' \cap (\mathbb{C} \setminus \{0\}) = \emptyset$ (closed discrete in $\mathbb{C} \setminus \{0\}$), whereas $S' \cap \mathbb{C} = \{0\} \ne \emptyset$ (not closed discrete in $\mathbb{C}$).
-  - $S = \{0, -1, -2, \dots\}$ (the poles of [[def-gamma|Γ(s)]]): $S' = \emptyset$, so $S$ is closed discrete in $\mathbb{C}$.
-  - $S = \{\operatorname{Re}(s) > 1\}$ (or any non-empty open set, or any interval $(a, b) \subset \mathbb{R}$): $S' = \overline{S}$.
+- **Three concrete examples ($S \subset \mathbb{C}$):**
+  - $S = \{1/n : n \in \mathbb{Z}_{\ge 1}\}$: its derived set is $S' = \{0\}$ (note $0 \notin S$). Thus $S' \cap (\mathbb{C} \setminus \{0\}) = \emptyset$ (a closed discrete subset of $\mathbb{C} \setminus \{0\}$), whereas $S' \cap \mathbb{C} = \{0\} \ne \emptyset$ (not a closed discrete subset of $\mathbb{C}$).
+  - $S = \{0, -1, -2, \dots\}$ (the poles of [[def-gamma|Γ(s)]]): $S' = \emptyset$, so $S$ is a closed discrete subset of $\mathbb{C}$.
+  - $S = \{s \in \mathbb{C} : \operatorname{Re}(s) > 1\}$ (or any non-empty open subset of $\mathbb{C}$, or any open interval $(a, b) \subset \mathbb{R}$): $S' = \overline{S}$.
 - **Where this enters RH:**
   - [[thm-identity-complex]]: agreement of two holomorphic functions on a set $S \subset \Omega$ with $S' \cap \Omega \ne \emptyset$ forces them to be equal everywhere on $\Omega$—and forces zeros of a non-zero holomorphic function to satisfy $Z(f)' \cap \Omega = \emptyset$.
   - [[def-meromorphic]]: the pole set $P \subset \Omega$ of a meromorphic function on $\Omega$ must satisfy $P' \cap \Omega = \emptyset$ (a [[def-discrete-set|closed discrete subset]] of $\Omega$).

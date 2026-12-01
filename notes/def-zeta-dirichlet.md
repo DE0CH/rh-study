@@ -24,8 +24,8 @@ $$\zeta(s) = \sum_{n=1}^{\infty} n^{-s} = \sum_{n=1}^{\infty} e^{-s \log n}.$$
 - The series converges absolutely and uniformly on every half-plane $\operatorname{Re}(s) \ge 1 + \delta$ ($\delta > 0$). {
   - Since $|n^{-s}| = |e^{-(\sigma + it)\log n}| = n^{-\sigma} \le n^{-(1+\delta)}$, the Weierstrass M-test applies against $\sum_{n=1}^\infty n^{-(1+\delta)} < \infty$.
 }
-- Each term $s \mapsto n^{-s}$ is entire, so uniform convergence on compact subsets of $\{\operatorname{Re}(s) > 1\}$ implies $\zeta(s)$ is holomorphic on $\{\operatorname{Re}(s) > 1\}$ and may be differentiated termwise. {
-  - In particular, $\zeta'(s) = -\sum_{n=1}^\infty (\log n)\, n^{-s}$ on $\{\operatorname{Re}(s) > 1\}$.
+- Each term $s \mapsto n^{-s}$ is entire, so uniform convergence on compact subsets of $\{s \in \mathbb{C} : \operatorname{Re}(s) > 1\}$ implies $\zeta(s)$ is holomorphic on $\{s \in \mathbb{C} : \operatorname{Re}(s) > 1\}$ and may be differentiated termwise. {
+  - In particular, $\zeta'(s) = -\sum_{n=1}^\infty (\log n)\, n^{-s}$ for all $s \in \mathbb{C}$ with $\operatorname{Re}(s) > 1$.
 }
 
 ## Notes

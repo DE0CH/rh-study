@@ -33,10 +33,10 @@ The following statements are each **equivalent** to [[conj-riemann-hypothesis]]:
 ## Proof
 
 - (RH $\iff$ 1 $\iff$ 2): Forward direction follows from [[thm-explicit-formula]] using the Riemann–von Mangoldt zero count $N(T) \sim \frac{T}{2\pi}\log\frac{T}{2\pi e}$ and partial summation from $\psi(x)$ to $\pi(x)$. {
-  - Reverse direction: if $\psi(x) = x + O(x^{1/2+\varepsilon})$, then $-\frac{\zeta'(s)}{\zeta(s)} - \frac{s}{s-1} = s \int_1^\infty (\psi(x) - x) x^{-s-1}\,dx$ converges and is holomorphic on $\operatorname{Re}(s) > \frac{1}{2}$, forbidding poles of $\zeta'/\zeta$ (hence zeros of $\zeta$) there.
+  - Reverse direction: if $\psi(x) = x + O(x^{1/2+\varepsilon})$, then $-\frac{\zeta'(s)}{\zeta(s)} - \frac{s}{s-1} = s \int_1^\infty (\psi(x) - x) x^{-s-1}\,dx$ converges and defines a function holomorphic on $\{s \in \mathbb{C} : \operatorname{Re}(s) > \frac{1}{2}\}$, forbidding poles of $\zeta'/\zeta$ (hence zeros of $\zeta$) in that half-plane.
 }
 - (RH $\iff$ 3): Uses the identity $1/\zeta(s) = \sum_{n=1}^\infty \mu(n) n^{-s} = s \int_1^\infty M(x) x^{-s-1}\,dx$. {
-  - If $M(x) = O(x^{1/2+\varepsilon})$, the integral extends $1/\zeta(s)$ holomorphically to $\operatorname{Re}(s) > \frac{1}{2}$, so $\zeta(s)$ has no zeros there.
+  - If $M(x) = O(x^{1/2+\varepsilon})$, the integral extends $1/\zeta(s)$ to a function holomorphic on $\{s \in \mathbb{C} : \operatorname{Re}(s) > \frac{1}{2}\}$, so $\zeta(s) \ne 0$ for all $s \in \mathbb{C}$ with $\operatorname{Re}(s) > \frac{1}{2}$.
   - The converse (RH $\implies M(x) = O(x^{1/2+\varepsilon})$) is much subtler: it requires Lindelöf-type bounds for $1/\zeta(s)$ on vertical lines under RH.
 }
 - (RH $\iff$ 4 & 5): Deferred to separate notes once we see which formulation a proof attempt targets. {

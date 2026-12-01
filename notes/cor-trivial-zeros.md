@@ -24,13 +24,13 @@ Once we know $\zeta(s) \ne 0$ for $\operatorname{Re}(s) > 1$, the functional equ
 ## Proof
 
 - Statement (1) is [[thm-euler-product]]. {
-  - The Euler product converges absolutely to a nonzero value on $\{\operatorname{Re}(s) > 1\}$.
+  - The Euler product converges absolutely to a nonzero value on $\{s \in \mathbb{C} : \operatorname{Re}(s) > 1\}$.
 }
 - For $\operatorname{Re}(s) < 0$, analyze $\zeta(s) = 2^s \pi^{s-1} \sin(\frac{\pi s}{2})\Gamma(1-s)\zeta(1-s)$ from [[thm-functional-equation]]. {
-  - Since $\operatorname{Re}(1 - s) > 1$, [[thm-euler-product]] gives $\zeta(1-s) \ne 0$, and [[def-gamma]] gives $\Gamma(1-s) \ne 0$ and holomorphic (no poles in $\operatorname{Re}(1-s) > 1$).
+  - Since $\operatorname{Re}(1 - s) > 1$, [[thm-euler-product]] gives $\zeta(1-s) \ne 0$, and [[def-gamma]] gives that $\Gamma$ is holomorphic and non-vanishing on $\{w \in \mathbb{C} : \operatorname{Re}(w) > 1\}$, so $\Gamma(1-s) \ne 0$.
   - The factors $2^s \pi^{s-1}$ never vanish.
   - Thus $\zeta(s) = 0 \iff \sin(\frac{\pi s}{2}) = 0 \iff s = -2k$ for $k \in \mathbb{Z}_{\ge 1}$, and each zero is simple because $\sin(\frac{\pi s}{2})$ has simple zeros.
 }
-- Combining (1) and (2) confines all non-trivial zeros to $0 \le \operatorname{Re}(s) \le 1$. {
+- Combining (1) and (2) implies every non-trivial zero $\rho$ satisfies $0 \le \operatorname{Re}(\rho) \le 1$. {
   - The boundary lines $\operatorname{Re}(s) = 1$ and $\operatorname{Re}(s) = 0$ are ruled out separately by [[thm-no-zeros-on-one]] plus [[thm-functional-equation]].
 }

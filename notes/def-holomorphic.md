@@ -28,11 +28,11 @@ Let $\Omega \subset \mathbb{C}$ be an open set and $f : \Omega \to \mathbb{C}$.
 
 - **Cauchy–Riemann equations:** Writing $z = x + iy$ and $f = u + iv$, $f$ is holomorphic on $\Omega$ iff $u, v$ are real-differentiable (in fact $C^1$) on $\Omega$ and satisfy
   $$\frac{\partial u}{\partial x} = \frac{\partial v}{\partial y}, \qquad \frac{\partial u}{\partial y} = -\frac{\partial v}{\partial x} \qquad \left(\text{equivalently } \frac{\partial f}{\partial \bar z} = 0\right).$$
-- **Complex analyticity (power series):** $f$ is holomorphic on $\Omega$ iff around every $z_0 \in \Omega$ there is an [[def-open-disc|open disc]] $D(z_0, r) \subset \Omega$ on which $f(z) = \sum_{n=0}^\infty a_n (z - z_0)^n$ converges, with $a_n = f^{(n)}(z_0)/n!$.
-- **Uniform limits:** By Morera's theorem / Cauchy's integral formula, a locally uniform limit of holomorphic functions on $\Omega$ is holomorphic on $\Omega$ (used in [[def-zeta-dirichlet]] to show $\sum n^{-s}$ is holomorphic on $\operatorname{Re}(s) > 1$).
+- **Complex analyticity (power series):** $f$ is holomorphic on $\Omega$ iff for every $z_0 \in \Omega$, there exists $r > 0$ with [[def-open-disc|open disc]] $D(z_0, r) \subset \Omega$ such that $f(z) = \sum_{n=0}^\infty a_n (z - z_0)^n$ converges for all $z \in D(z_0, r)$, with $a_n = f^{(n)}(z_0)/n!$.
+- **Uniform limits:** By Morera's theorem / Cauchy's integral formula, a locally uniform limit of functions holomorphic on $\Omega$ is holomorphic on $\Omega$ (used in [[def-zeta-dirichlet]] to show $\sum_{n=1}^\infty n^{-s}$ is holomorphic on $\{s \in \mathbb{C} : \operatorname{Re}(s) > 1\}$).
 
 ## Notes
 
 - **Why the open-neighborhood quantifier matters:** Complex-differentiability at a single point is strictly weaker than holomorphy at that point. For example, $f(z) = |z|^2 = z\bar{z}$ has $\frac{f(h) - f(0)}{h} = \bar{h} \to 0$, so $f$ is complex-differentiable at $z = 0$, yet fails the Cauchy–Riemann equations at every $z \ne 0$—hence $f$ is **not** holomorphic at $0$ (nor on any open set).
 - Why complex analysis feels so different from real analysis: holomorphy on an open set implies local power-series expansion, which immediately drives [[thm-identity-complex]] (rigidity and uniqueness of analytic continuation).
-- Examples in these notes: $\sum_{n=1}^\infty n^{-s}$ is holomorphic on $\{\operatorname{Re}(s) > 1\}$ ([[def-zeta-dirichlet]]); the completed zeta function $\xi(s)$ is **entire** ([[def-completed-xi]]).
+- Examples in these notes: $\sum_{n=1}^\infty n^{-s}$ is holomorphic on $\{s \in \mathbb{C} : \operatorname{Re}(s) > 1\}$ ([[def-zeta-dirichlet]]); the completed zeta function $\xi(s)$ is **entire** ([[def-completed-xi]]).

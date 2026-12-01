@@ -14,7 +14,7 @@ symbols:
 
 ## Intuition
 
-A **meromorphic** function is "holomorphic except for isolated poles"—no essential singularities, no branch cuts, and poles are never allowed to pile up inside the domain. Meromorphic functions are to holomorphic functions what rational functions $p(z)/q(z)$ are to polynomials: they form a **field** (you can divide by any non-identically-zero holomorphic function without leaving the class).
+A function **meromorphic on $\Omega$** is holomorphic on $\Omega$ except at a [[def-discrete-set|closed discrete subset]] $P \subset \Omega$ of poles—no essential singularities, no branch cuts, and no element of $\Omega$ belongs to $P'$. Meromorphic functions are to holomorphic functions what rational functions $p(z)/q(z)$ are to polynomials: on a connected open set $\Omega$, they form a **field** (you can divide by any non-identically-zero $h \in \mathcal{O}(\Omega)$ without leaving $\mathcal{M}(\Omega)$).
 
 ## Statement
 
@@ -28,8 +28,8 @@ Let $\Omega \subset \mathbb{C}$ be an open set. A function $f$ is **meromorphic 
 
 - **Equivalent viewpoints:** {
   - *Riemann-sphere map:* $f$ is meromorphic on $\Omega$ iff extending $f(z_0) = \infty$ at each pole $z_0 \in P$ yields a holomorphic map $f : \Omega \to \widehat{\mathbb{C}} = \mathbb{C} \cup \{\infty\}$ (not identically $\infty$ on any connected component).
-  - *Local quotients:* Every meromorphic function on $\Omega$ is locally a quotient $g(z)/h(z)$ of holomorphic functions with $h \not\equiv 0$ (and on any domain $\Omega \subset \mathbb{C}$, globally a quotient of holomorphic functions via Weierstrass factorization).
-  - *Field structure:* On a connected open set $\Omega$, $\mathcal{M}(\Omega)$ is a field (sums, products, derivatives, and reciprocals of non-zero meromorphic functions remain meromorphic; non-zero holomorphic functions have isolated zeros by [[thm-identity-complex]], so their reciprocals only introduce isolated poles).
+  - *Local quotients:* $f$ is meromorphic on $\Omega$ iff for every $z_0 \in \Omega$, there exist $r > 0$ with $D(z_0, r) \subset \Omega$ and functions $g, h \in \mathcal{O}(D(z_0, r))$ with $h \not\equiv 0$ such that $f(z) = g(z)/h(z)$ for all $z \in D(z_0, r) \setminus P$ (and globally on $\Omega$, $f$ is a quotient of two functions in $\mathcal{O}(\Omega)$ via Weierstrass factorization).
+  - *Field structure:* On a connected open set $\Omega$, $\mathcal{M}(\Omega)$ is a field (sums, products, derivatives, and reciprocals of non-identically-zero meromorphic functions remain meromorphic; the zero set $Z(h)$ of any non-identically-zero $h \in \mathcal{O}(\Omega)$ is a closed discrete subset of $\Omega$ by [[thm-identity-complex]], so $1/h$ only introduces poles forming a closed discrete subset of $\Omega$).
 }
 
 ## Notes

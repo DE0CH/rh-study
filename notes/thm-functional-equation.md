@@ -36,5 +36,5 @@ $$\zeta(s) = \chi(s)\,\zeta(1 - s), \qquad \chi(s) = 2^s \pi^{s-1} \sin\!\left(\
 
 ## Notes
 
-- Important conceptual check (see [[q-why-half]]): **symmetry alone does not imply RH**. Any sum of shifted symmetrized functions can satisfy $f(s) = f(1-s)$ and still have zeros off $\operatorname{Re}(s) = \frac{1}{2}$ (e.g., the Davenport–Heilbronn function satisfies a functional equation of the same shape yet has zeros in $\operatorname{Re}(s) > 1$ because it lacks an Euler product).
+- Important conceptual check (see [[q-why-half]]): **symmetry alone does not imply RH**. Any sum of shifted symmetrized functions can satisfy $f(s) = f(1-s)$ and still have zeros $s \in \mathbb{C}$ with $\operatorname{Re}(s) \ne \frac{1}{2}$ (e.g., the Davenport–Heilbronn function satisfies a functional equation of the same shape yet has zeros with $\operatorname{Re}(s) > 1$ because it lacks an Euler product).
 - Numerically verified on a grid in `toys/check_functional_eq.py`.

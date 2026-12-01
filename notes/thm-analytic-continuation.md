@@ -18,7 +18,7 @@ To talk about zeros in the critical strip $0 < \operatorname{Re}(s) < 1$, we fir
 
 ## Statement
 
-The function $\zeta(s)$, initially defined on $\{\operatorname{Re}(s) > 1\}$ by [[def-zeta-dirichlet]], extends uniquely to a meromorphic function on $\mathbb{C}$ whose **only singularity** is a simple pole at $s = 1$ with residue $1$. Moreover, for all $s \in \mathbb{C} \setminus \{0, 1\}$,
+The function $\zeta(s)$, initially defined on $\{s \in \mathbb{C} : \operatorname{Re}(s) > 1\}$ by [[def-zeta-dirichlet]], extends uniquely to a meromorphic function on $\mathbb{C}$ whose **only singularity** is a simple pole at $s = 1$ with residue $1$. Moreover, for all $s \in \mathbb{C} \setminus \{0, 1\}$,
 
 $$\pi^{-s/2}\Gamma\!\left(\frac{s}{2}\right)\zeta(s) = \frac{1}{s(s-1)} + \int_1^{\infty} \psi_\theta(x)\left(x^{s/2 - 1} + x^{(1-s)/2 - 1}\right)dx.$$
 

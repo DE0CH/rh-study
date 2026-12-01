@@ -22,7 +22,7 @@ Where does the argument use **both** the [[thm-functional-equation]] *and* the [
 ## Proof
 
 - **Obstruction 1 — Davenport–Heilbronn counterexample (1936):** {
-  - There exists a Dirichlet series $f(s)$ (a linear combination of two Dirichlet $L$-functions mod $5$) that satisfies a Riemann-type functional equation $F(s) = F(1-s)$ with the exact same $\Gamma$-factor, yet has **infinitely many zeros in $\operatorname{Re}(s) > 1$** and off $\operatorname{Re}(s) = \frac{1}{2}$.
+  - There exists a Dirichlet series $f(s)$ (a linear combination of two Dirichlet $L$-functions mod $5$) that satisfies a Riemann-type functional equation $F(s) = F(1-s)$ with the exact same $\Gamma$-factor, yet has **infinitely many zeros $s \in \mathbb{C}$ with $\operatorname{Re}(s) > 1$** (hence $\operatorname{Re}(s) \ne \frac{1}{2}$).
   - What $f(s)$ lacks is an **Euler product** ([[thm-euler-product]]).
   - **Audit check:** Any purported proof that only invokes analytic continuation, order-1 growth, and $\xi(s) = \xi(1-s)$ *must* contain a hidden gap, because it would also apply to Davenport–Heilbronn.
 }

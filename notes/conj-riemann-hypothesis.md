@@ -29,10 +29,10 @@ Equivalently (via [[def-completed-xi]]), every zero of the entire function $\xi(
 
 - **Open problem** (and target of future audit notes when studying specific proof attempts). {
   - What is established unconditionally:
-    - All non-trivial zeros lie in $0 < \operatorname{Re}(s) < 1$ ([[cor-trivial-zeros]] + [[thm-no-zeros-on-one]]).
-    - Infinitely many zeros lie on $\operatorname{Re}(s) = \frac{1}{2}$ (Hardy 1914); a positive proportion $> 41\%$ do (Conrey / Pratt–Robles–Zaharescu–Zeindler).
-    - The first $3 \times 10^{12}$ zeros (up to $\gamma \approx 3 \times 10^{12}$) have been verified numerically to lie on $\operatorname{Re}(s) = \frac{1}{2}$ (Platt–Trudgian 2021).
-  - Explore live in the **Toys** tab: see Hardy's $Z(t)$ locate the first zeros on $\operatorname{Re}(s) = \frac{1}{2}$, and drag a single hypothetical zero off $\beta = \frac{1}{2}$ in the Explicit Formula explorer to watch $\psi(x) - x$ blow up like $x^\beta$.
+    - All non-trivial zeros $\rho$ satisfy $0 < \operatorname{Re}(\rho) < 1$ ([[cor-trivial-zeros]] + [[thm-no-zeros-on-one]]).
+    - Infinitely many zeros satisfy $\operatorname{Re}(\rho) = \frac{1}{2}$ (Hardy 1914); a positive proportion $> 41\%$ do (Conrey / Pratt–Robles–Zaharescu–Zeindler).
+    - The first $3 \times 10^{12}$ zeros (with $0 < \gamma \lesssim 3 \times 10^{12}$) have been verified numerically to satisfy $\operatorname{Re}(\rho) = \frac{1}{2}$ (Platt–Trudgian 2021).
+  - Explore live in the **Toys** tab: see Hardy's $Z(t)$ locate the first zeros on the critical line $\{s \in \mathbb{C} : \operatorname{Re}(s) = \frac{1}{2}\}$, and drag a single hypothetical zero off $\beta = \frac{1}{2}$ in the Explicit Formula explorer to watch $\psi(x) - x$ blow up like $x^\beta$.
 }
 
 ## Notes

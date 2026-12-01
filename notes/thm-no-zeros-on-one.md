@@ -20,7 +20,7 @@ For every real $t \ne 0$,
 
 $$\zeta(1 + it) \ne 0.$$
 
-By [[thm-functional-equation]], $\zeta(it) \ne 0$ for all $t \in \mathbb{R}$ as well (since $\zeta(0) = -\frac{1}{2} \ne 0$). Hence every non-trivial zero lies in the **open** critical strip $0 < \operatorname{Re}(s) < 1$.
+By [[thm-functional-equation]], $\zeta(it) \ne 0$ for all $t \in \mathbb{R}$ as well (since $\zeta(0) = -\frac{1}{2} \ne 0$). Hence every non-trivial zero belongs to the **open** critical strip $\{s \in \mathbb{C} : 0 < \operatorname{Re}(s) < 1\}$.
 
 ## Proof
 

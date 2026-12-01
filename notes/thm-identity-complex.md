@@ -23,7 +23,7 @@ $$S = \{z \in \Omega : f(z) = g(z)\}$$
 
 has an **[[def-accumulation-point|accumulation point]]** $z_0 \in \Omega$ (i.e. $S' \cap \Omega \ne \emptyset$), then $f(z) = g(z)$ for all $z \in \Omega$.
 
-**Meromorphic corollary.** If $f, g$ are [[def-meromorphic|meromorphic]] on a connected open set $\Omega$ and agree on a subset $S \subset \Omega$ (away from poles) having an accumulation point $z_0 \in \Omega$ that is not a pole, then $f \equiv g$ as meromorphic functions on $\Omega$ (same poles and identical values everywhere else).
+**Meromorphic corollary.** Let $f, g$ be [[def-meromorphic|meromorphic]] on a connected open set $\Omega$, let $P_f, P_g \subset \Omega$ be their pole sets, and set $P = P_f \cup P_g$. If $f(z) = g(z)$ for all $z \in S$ on a subset $S \subset \Omega \setminus P$ satisfying $S' \cap (\Omega \setminus P) \ne \emptyset$, then $P_f = P_g$ and $f(z) = g(z)$ for all $z \in \Omega \setminus P$.
 
 ## Proof
 
@@ -48,8 +48,8 @@ has an **[[def-accumulation-point|accumulation point]]** $z_0 \in \Omega$ (i.e. 
   - Thus $U = \bigcap_{n=0}^\infty (h^{(n)})^{-1}(\{0\})$ is an intersection of closed sets, hence closed in $\Omega$.
 }
 - **Meromorphic corollary:** {
-  - Let $P \subset \Omega$ be the union of the pole sets of $f$ and $g$. Since poles are isolated, $P$ is discrete in $\Omega$, so $\Omega' = \Omega \setminus P$ is still a **connected** open subset of $\mathbb{C}$ (removing discrete points from a connected open set in $\mathbb{R}^2$ preserves connectedness).
-  - Applying the holomorphic theorem to $f, g$ on $\Omega'$ forces $f = g$ everywhere on $\Omega'$, and by continuity/Laurent uniqueness their poles and principal parts at every point of $P$ also coincide.
+  - Let $P = P_f \cup P_g \subset \Omega$. Since $P_f$ and $P_g$ are [[def-discrete-set|closed discrete subsets]] of $\Omega$, so is $P$, and therefore $\Omega' = \Omega \setminus P$ is still a **connected** open subset of $\mathbb{C}$ (removing a closed discrete subset from a connected open set in $\mathbb{R}^2$ preserves connectedness).
+  - Applying the holomorphic theorem to $f, g$ on $\Omega'$ forces $f(z) = g(z)$ for all $z \in \Omega'$, and by Laurent-expansion uniqueness on punctured discs centered at each $p \in P$, $f$ and $g$ have the same poles and identical principal parts ($P_f = P_g$).
 }
 
 ## Notes
@@ -57,5 +57,5 @@ has an **[[def-accumulation-point|accumulation point]]** $z_0 \in \Omega$ (i.e. 
 - **Three hypotheses that cannot be dropped:**
   - *Connectedness of $\Omega$:* on two disjoint open discs, $f$ can be $0$ on one and $1$ on the other.
   - *Condition $S' \cap \Omega \ne \emptyset$:* $\sin(\pi / z)$ vanishes on $S = \{1/n : n \in \mathbb{Z}_{\ge 1}\} \subset \Omega = \mathbb{C} \setminus \{0\}$, whose derived set is $S' = \{0\}$, so $S' \cap \Omega = \emptyset$.
-  - *Holomorphy (complex differentiability):* fails for $C^\infty(\mathbb{R})$ functions (e.g., $e^{-1/x^2}$ extended by $0$ on $x \le 0$ vanishes on $(-\infty, 0]$ without vanishing identically).
-- **Direct corollary used throughout analytic number theory:** for any non-identically-zero holomorphic function $f$ on $\Omega$, its zero set $Z(f)$ satisfies $Z(f)' \cap \Omega = \emptyset$ (a [[def-discrete-set|closed discrete subset]] of $\Omega$). In particular, the non-trivial zeros of [[def-riemann-zeta]] have empty derived set in $\mathbb{C}$, so there are only finitely many in any bounded region $0 \le \operatorname{Im}(s) \le T$.
+  - *Holomorphy (complex differentiability):* fails for $C^\infty(\mathbb{R})$ functions (e.g., $e^{-1/x^2}$ extended by $0$ on $(-\infty, 0]$ vanishes on $(-\infty, 0]$ without vanishing identically).
+- **Direct corollary used throughout analytic number theory:** for any non-identically-zero holomorphic function $f$ on $\Omega$, its zero set $Z(f)$ satisfies $Z(f)' \cap \Omega = \emptyset$ (a [[def-discrete-set|closed discrete subset]] of $\Omega$). In particular, the set $Z$ of non-trivial zeros of [[def-riemann-zeta]] has empty derived set ($Z' = \emptyset$), so only finitely many zeros satisfy $0 \le \operatorname{Im}(\rho) \le T$ for any $T > 0$.
