@@ -6,6 +6,7 @@ status: verified
 depends_on:
   - def-holomorphic
   - def-meromorphic
+  - def-accumulation-point
 symbols:
   - "\\Omega \\subset \\mathbb{C}: connected open domain in the complex plane"
 ---
@@ -20,7 +21,7 @@ Let $\Omega \subset \mathbb{C}$ be a **connected** open set, and let $f, g : \Om
 
 $$S = \{z \in \Omega : f(z) = g(z)\}$$
 
-has an **accumulation point** (limit point) in $\Omega$, then $f(z) = g(z)$ for all $z \in \Omega$.
+has an **[[def-accumulation-point|accumulation point]]** (limit point) in $\Omega$, then $f(z) = g(z)$ for all $z \in \Omega$.
 
 **Meromorphic corollary.** If $f, g$ are [[def-meromorphic|meromorphic]] on a connected open set $\Omega$ and agree on a subset $S \subset \Omega$ (away from poles) having an accumulation point in $\Omega$ that is not a pole, then $f \equiv g$ as meromorphic functions on $\Omega$ (same poles and identical values everywhere else).
 

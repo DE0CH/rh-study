@@ -6,6 +6,7 @@ status: verified
 depends_on:
   - def-holomorphic
   - def-isolated-singularity
+  - def-accumulation-point
 symbols:
   - "\\mathcal{M}(\\Omega): field of meromorphic functions on a connected open set \\Omega \\subset \\mathbb{C}"
   - "\\widehat{\\mathbb{C}}: Riemann sphere \\mathbb{C} \\cup \\{\\infty\\}"
@@ -19,7 +20,7 @@ A **meromorphic** function is "holomorphic except for isolated poles"—no essen
 
 Let $\Omega \subset \mathbb{C}$ be an open set. A function $f$ is **meromorphic on $\Omega$** (written $f \in \mathcal{M}(\Omega)$) if there exists a subset $P \subset \Omega$ such that:
 
-1. $P$ is **discrete** (isolated) in $\Omega$: $P$ has no accumulation point inside $\Omega$.
+1. $P$ is **[[def-accumulation-point|discrete]]** (isolated) in $\Omega$: $P$ has no [[def-accumulation-point|accumulation point]] inside $\Omega$.
 2. $f$ is [[def-holomorphic|holomorphic]] on $\Omega \setminus P$.
 3. Every point $z_0 \in P$ is a **pole** of $f$ (not an essential singularity; see [[def-isolated-singularity]]).
 
