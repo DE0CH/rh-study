@@ -15,7 +15,7 @@ A set $P$ is **discrete** if every point of $P$ sits alone inside some small dis
 
 ## Statement
 
-Let $\Omega \subset \mathbb{C}$ be an open set and let $P \subset \Omega$.
+Let $\Omega \subset \mathbb{C}$ be an open set, let $P \subset \Omega$, and let $P'$ denote the [[def-accumulation-point|derived set]] of $P$ (the set of all accumulation points of $P$ in $\mathbb{C}$).
 
 1. $P$ is **discrete** (in the subspace topology) if every $p \in P$ is an [[def-accumulation-point|isolated point]] of $P$:
    $$\forall p \in P,\ \exists r > 0 \quad\text{such that}\quad D(p, r) \cap P = \{p\}$$

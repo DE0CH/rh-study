@@ -20,8 +20,11 @@ Let $S \subset \mathbb{C}$ (more generally, a subset of a metric or topological 
 1. $z_0$ is an **accumulation point** (also called a **limit point** or **cluster point**) of $S$ if every [[def-open-disc|punctured open disc]] around $z_0$ meets $S$:
    $$\forall \varepsilon > 0,\qquad D^*(z_0, \varepsilon) \cap S = \{z \in S : 0 < |z - z_0| < \varepsilon\} \ne \emptyset.$$
    (In a general topological space $X$: every open neighborhood $U \ni z_0$ satisfies $(U \setminus \{z_0\}) \cap S \ne \emptyset$.)
-   For a subset $\Omega \subset \mathbb{C}$, saying that **$S$ has an accumulation point in $\Omega$** means simply that there exists an element $z_0 \in \Omega$ which is an accumulation point of $S$—equivalently, $S' \cap \Omega \ne \emptyset$.
-2. A point $z_0 \in S$ that is **not** an accumulation point of $S$ is an **isolated point** of $S$: there exists $\varepsilon > 0$ such that $D(z_0, \varepsilon) \cap S = \{z_0\}$.
+   For a subset $\Omega \subset \mathbb{C}$, saying that **$S$ has an accumulation point in $\Omega$** means simply that there exists an element $z_0 \in \Omega$ which is an accumulation point of $S$.
+2. The **derived set** of $S$, denoted $S'$, is the set of all accumulation points of $S$:
+   $$S' = \{z_0 \in \mathbb{C} : z_0 \text{ is an accumulation point of } S\}.$$
+   Thus "$S$ has an accumulation point in $\Omega$" is equivalent to $S' \cap \Omega \ne \emptyset$.
+3. A point $z_0 \in S$ that is **not** an accumulation point of $S$ is an **isolated point** of $S$: there exists $\varepsilon > 0$ such that $D(z_0, \varepsilon) \cap S = \{z_0\}$.
 
 ## Equivalent characterizations
 
