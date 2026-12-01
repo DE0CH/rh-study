@@ -4,6 +4,7 @@ title: Statement of the Riemann Hypothesis
 type: conj
 status: reading
 depends_on:
+  - def-riemann-zeta
   - cor-trivial-zeros
   - thm-no-zeros-on-one
   - def-completed-xi
@@ -18,7 +19,7 @@ We already know all non-trivial zeros of $\zeta(s)$ live in the open strip $0 < 
 
 ## Statement
 
-**Riemann Hypothesis (RH).** Every non-trivial zero $\rho = \beta + i\gamma$ of $\zeta(s)$ satisfies
+**Riemann Hypothesis (RH).** Every non-trivial zero $\rho = \beta + i\gamma$ of the [[def-riemann-zeta]] satisfies
 
 $$\beta = \operatorname{Re}(\rho) = \frac{1}{2}.$$
 

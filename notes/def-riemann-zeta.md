@@ -1,0 +1,50 @@
+---
+id: def-riemann-zeta
+title: Riemann zeta function ζ(s)
+type: def
+status: verified
+depends_on:
+  - def-zeta-dirichlet
+  - thm-analytic-continuation
+symbols:
+  - "\\zeta(s): Riemann zeta function, meromorphic on \\mathbb{C} with a unique simple pole at s = 1"
+  - "\\eta(s): Dirichlet eta (alternating zeta) function \\sum_{n=1}^\\infty (-1)^{n-1} n^{-s}"
+---
+
+## Intuition
+
+The Dirichlet series $\sum_{n=1}^\infty n^{-s}$ only converges for $\operatorname{Re}(s) > 1$, yet by the identity theorem of complex analysis there is a **unique** meromorphic function on all of $\mathbb{C}$ agreeing with it there. That globally extended function is the Riemann zeta function $\zeta(s)$—the object whose zeros [[conj-riemann-hypothesis]] describes.
+
+## Statement
+
+The **Riemann zeta function** $\zeta : \mathbb{C} \setminus \{1\} \to \mathbb{C}$ is the unique meromorphic function on $\mathbb{C}$ satisfying:
+
+1. **Dirichlet series (half-plane $\operatorname{Re}(s) > 1$):**
+   $$\zeta(s) = \sum_{n=1}^{\infty} n^{-s} \qquad (\operatorname{Re}(s) > 1),$$
+   as defined in [[def-zeta-dirichlet]].
+2. **Meromorphic continuation:** $\zeta(s)$ is holomorphic on $\mathbb{C} \setminus \{1\}$ with a single simple pole at $s = 1$ of residue $1$ (established in [[thm-analytic-continuation]]).
+
+On the larger half-plane $\operatorname{Re}(s) > 0$ (including the entire critical strip $0 < \operatorname{Re}(s) < 1$), $\zeta(s)$ also admits the explicit alternating-series representation
+
+$$\zeta(s) = \frac{1}{1 - 2^{1-s}} \sum_{n=1}^{\infty} \frac{(-1)^{n-1}}{n^s} = \frac{\eta(s)}{1 - 2^{1-s}} \qquad (\operatorname{Re}(s) > 0,\; s \ne 1 + \tfrac{2\pi i k}{\log 2}).$$
+
+## Proof
+
+- **Uniqueness of $\zeta(s)$ on $\mathbb{C}$:** {
+  - Any two meromorphic functions on the connected open set $\mathbb{C}$ that agree on the non-empty open half-plane $\{\operatorname{Re}(s) > 1\}$ must coincide identically on $\mathbb{C}$ by the identity theorem for holomorphic functions.
+  - Existence is provided by [[thm-analytic-continuation]].
+}
+- **Validity of the Dirichlet eta representation on $\operatorname{Re}(s) > 0$:** {
+  - For $\operatorname{Re}(s) > 1$, split $\sum_{n=1}^\infty n^{-s}$ into odd and even indices:
+    $$\eta(s) = \sum_{n=1}^{\infty} \frac{(-1)^{n-1}}{n^s} = \sum_{n=1}^{\infty} \frac{1}{n^s} - 2\sum_{m=1}^{\infty} \frac{1}{(2m)^s} = \left(1 - 2^{1-s}\right)\zeta(s).$$
+  - By summation by parts (Dirichlet's test for uniform convergence), $\eta(s) = \sum_{n=1}^\infty (-1)^{n-1} n^{-s}$ converges locally uniformly—hence defines a holomorphic function—on the entire half-plane $\{\operatorname{Re}(s) > 0\}$.
+  - By analytic continuation, $\eta(s) = (1 - 2^{1-s})\zeta(s)$ holds throughout $\{\operatorname{Re}(s) > 0\}$, giving an elementary continuation of $\zeta(s)$ into the critical strip without needing [[lem-theta-modular]].
+}
+
+## Notes
+
+- **Key special values:**
+  - $\zeta(2) = \frac{\pi^2}{6}$ (Basel problem), $\zeta(2k) = \frac{(-1)^{k+1} B_{2k} (2\pi)^{2k}}{2(2k)!}$ for $k \in \mathbb{Z}_{\ge 1}$.
+  - $\zeta(0) = -\frac{1}{2}$ and $\zeta(-n) = -\frac{B_{n+1}}{n+1}$ for $n \in \mathbb{Z}_{\ge 1}$ (in particular $\zeta(-1) = -\frac{1}{12}$ and $\zeta(-2k) = 0$; see [[cor-trivial-zeros]]).
+  - Laurent expansion near the pole: $\zeta(s) = \frac{1}{s - 1} + \gamma_0 + O(s - 1)$, where $\gamma_0 \approx 0.5772156649$ is the Euler–Mascheroni constant.
+- **Completed form:** Multiplying by $\frac{1}{2}s(s-1)\pi^{-s/2}\Gamma(s/2)$ produces the entire function [[def-completed-xi]] satisfying [[thm-functional-equation]].

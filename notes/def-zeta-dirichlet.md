@@ -5,7 +5,6 @@ type: def
 status: verified
 depends_on: []
 symbols:
-  - "\\zeta(s): Riemann zeta function"
   - "s = \\sigma + it: complex variable with \\sigma, t \\in \\mathbb{R}"
 ---
 
@@ -30,5 +29,5 @@ $$\zeta(s) = \sum_{n=1}^{\infty} n^{-s} = \sum_{n=1}^{\infty} e^{-s \log n}.$$
 
 ## Notes
 
-- At $s = 1$ the series is the harmonic series and diverges; the pole at $s = 1$ is simple with residue $1$ (see [[thm-analytic-continuation]]).
-- This definition alone cannot even state [[conj-riemann-hypothesis]]: the critical strip $0 < \operatorname{Re}(s) < 1$ lies entirely outside the half-plane of convergence.
+- At $s = 1$ the series is the harmonic series and diverges; the pole at $s = 1$ is simple with residue $1$ (see [[thm-analytic-continuation]] and [[def-riemann-zeta]]).
+- This half-plane series alone cannot even state [[conj-riemann-hypothesis]]: the critical strip $0 < \operatorname{Re}(s) < 1$ lies outside $\operatorname{Re}(s) > 1$, which is why the global definition [[def-riemann-zeta]] requires meromorphic continuation.
