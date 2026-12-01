@@ -21,9 +21,9 @@ Let $\Omega \subset \mathbb{C}$ be a **connected** open set, and let $f, g : \Om
 
 $$S = \{z \in \Omega : f(z) = g(z)\}$$
 
-has an **[[def-accumulation-point|accumulation point]]** (limit point) in $\Omega$, then $f(z) = g(z)$ for all $z \in \Omega$.
+has an **[[def-accumulation-point|accumulation point]]** $z_0 \in \Omega$ (i.e. $S' \cap \Omega \ne \emptyset$), then $f(z) = g(z)$ for all $z \in \Omega$.
 
-**Meromorphic corollary.** If $f, g$ are [[def-meromorphic|meromorphic]] on a connected open set $\Omega$ and agree on a subset $S \subset \Omega$ (away from poles) having an accumulation point in $\Omega$ that is not a pole, then $f \equiv g$ as meromorphic functions on $\Omega$ (same poles and identical values everywhere else).
+**Meromorphic corollary.** If $f, g$ are [[def-meromorphic|meromorphic]] on a connected open set $\Omega$ and agree on a subset $S \subset \Omega$ (away from poles) having an accumulation point $z_0 \in \Omega$ that is not a pole, then $f \equiv g$ as meromorphic functions on $\Omega$ (same poles and identical values everywhere else).
 
 ## Proof
 
@@ -56,6 +56,6 @@ has an **[[def-accumulation-point|accumulation point]]** (limit point) in $\Omeg
 
 - **Three hypotheses that cannot be dropped:**
   - *Connectedness of $\Omega$:* on two disjoint open discs, $f$ can be $0$ on one and $1$ on the other.
-  - *Accumulation point **inside** $\Omega$:* $\sin(\pi / z)$ vanishes on $\{1/n : n \in \mathbb{Z}_{\ge 1}\}$, whose limit point $0$ lies **outside** $\Omega = \mathbb{C} \setminus \{0\}$.
+  - *Accumulation point $z_0 \in \Omega$:* $\sin(\pi / z)$ vanishes on $S = \{1/n : n \in \mathbb{Z}_{\ge 1}\} \subset \Omega = \mathbb{C} \setminus \{0\}$, whose only accumulation point in $\mathbb{C}$ is $0 \notin \Omega$ (so $S' \cap \Omega = \emptyset$).
   - *Holomorphy (complex differentiability):* fails for $C^\infty(\mathbb{R})$ functions (e.g., $e^{-1/x^2}$ extended by $0$ on $x \le 0$ vanishes on $(-\infty, 0]$ without vanishing identically).
 - **Direct corollary used throughout analytic number theory:** zeros of any non-identically-zero holomorphic function are **isolated**. In particular, the non-trivial zeros of [[def-riemann-zeta]] have no accumulation point in $\mathbb{C}$, so there are only finitely many in any bounded region $0 \le \operatorname{Im}(s) \le T$.
