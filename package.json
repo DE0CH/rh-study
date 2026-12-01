@@ -1,0 +1,22 @@
+{
+  "name": "rh-study",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Structured mathematical notes, proof dependency graph, and disposable interactive toys for studying the Riemann Hypothesis.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "node scripts/check-notes.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource/archivo": "^5.2.5",
+    "katex": "^0.16.21",
+    "yaml": "^2.7.0"
+  },
+  "devDependencies": {
+    "vite": "^6.2.0"
+  }
+}
