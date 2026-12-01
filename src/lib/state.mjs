@@ -186,11 +186,11 @@ export function deserializeState(rawJson, graph, baseState) {
         ? parsed.hardyCursorT
         : baseState.hardyCursorT;
     const dirichletSigma =
-      typeof parsed.dirichletSigma === 'number' && parsed.dirichletSigma >= 0.5 && parsed.dirichletSigma <= 3.0
+      typeof parsed.dirichletSigma === 'number' && parsed.dirichletSigma >= 0.2 && parsed.dirichletSigma <= 3.0
         ? parsed.dirichletSigma
         : baseState.dirichletSigma;
     const dirichletT =
-      typeof parsed.dirichletT === 'number' && parsed.dirichletT >= 0 && parsed.dirichletT <= 30
+      typeof parsed.dirichletT === 'number' && parsed.dirichletT >= -2 && parsed.dirichletT <= 30
         ? parsed.dirichletT
         : baseState.dirichletT;
     const dirichletN =

@@ -1102,12 +1102,122 @@ function renderHardyZPlot() {
   };
 }
 
-function renderDirichletDynamicHtml(ds) {
+const SPLANE = {
+  W: 540,
+  H: 360,
+  padL: 48,
+  padR: 16,
+  padT: 18,
+  padB: 34,
+  minSigma: 0.2,
+  maxSigma: 3.0,
+  minT: -2.0,
+  maxT: 30.0,
+};
+
+function sPlaneToPx(sigma, t) {
+  const x =
+    SPLANE.padL +
+    ((sigma - SPLANE.minSigma) / (SPLANE.maxSigma - SPLANE.minSigma)) *
+      (SPLANE.W - SPLANE.padL - SPLANE.padR);
+  const y =
+    SPLANE.H -
+    SPLANE.padB -
+    ((t - SPLANE.minT) / (SPLANE.maxT - SPLANE.minT)) *
+      (SPLANE.H - SPLANE.padT - SPLANE.padB);
+  return { x, y };
+}
+
+function pxToSPlane(svgEl, clientX, clientY) {
+  const rect = svgEl.getBoundingClientRect();
+  const vbX = ((clientX - rect.left) / rect.width) * SPLANE.W;
+  const vbY = ((clientY - rect.top) / rect.height) * SPLANE.H;
+  const fracX = (vbX - SPLANE.padL) / (SPLANE.W - SPLANE.padL - SPLANE.padR);
+  const fracY = (SPLANE.H - SPLANE.padB - vbY) / (SPLANE.H - SPLANE.padT - SPLANE.padB);
+  const sigma = Math.min(
+    SPLANE.maxSigma,
+    Math.max(SPLANE.minSigma, SPLANE.minSigma + fracX * (SPLANE.maxSigma - SPLANE.minSigma))
+  );
+  const t = Math.min(
+    SPLANE.maxT,
+    Math.max(SPLANE.minT, SPLANE.minT + fracY * (SPLANE.maxT - SPLANE.minT))
+  );
+  return {
+    sigma: Math.round(sigma * 100) / 100,
+    t: Math.round(t * 20) / 20,
+  };
+}
+
+function renderSPlaneSvg(sigma, t) {
+  const { W, H, padL, padR, padT, padB } = SPLANE;
+  const grid = [];
+
+  for (const sv of [0.5, 1.0, 1.5, 2.0, 2.5, 3.0]) {
+    const { x } = sPlaneToPx(sv, 0);
+    const isOne = Math.abs(sv - 1.0) < 1e-6;
+    const isHalf = Math.abs(sv - 0.5) < 1e-6;
+    grid.push(
+      `<line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${H - padB}" stroke="${isOne ? 'var(--ink)' : isHalf ? 'var(--st-ok)' : 'var(--rule)'}" stroke-width="${isOne ? 2 : 1}" ${isHalf ? 'stroke-dasharray="4 4"' : ''} />`,
+      `<text x="${x.toFixed(1)}" y="${H - 12}" text-anchor="middle" fill="${isOne ? 'var(--ink)' : 'var(--muted)'}" font-family="var(--num)" font-size="11" font-weight="${isOne ? 700 : 500}">${sv.toFixed(1)}</text>`
+    );
+  }
+  for (const tv of [0, 5, 10, 15, 20, 25, 30]) {
+    const { y } = sPlaneToPx(1, tv);
+    grid.push(
+      `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="var(--rule)" stroke-width="1" />`,
+      `<text x="${padL - 6}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-family="var(--num)" font-size="11">${tv}</text>`
+    );
+  }
+
+  // Shaded strip Re(s) <= 1 (divergent region for Dirichlet series)
+  const xOne = sPlaneToPx(1.0, 0).x;
+  const shadeRect = `<rect x="${padL}" y="${padT}" width="${(xOne - padL).toFixed(1)}" height="${H - padT - padB}" fill="var(--ground)" opacity="0.65" />`;
+
+  // Pole marker at s = 1 + 0i
+  const pole = sPlaneToPx(1.0, 0.0);
+  const poleMark = `
+    <line x1="${(pole.x - 5).toFixed(1)}" y1="${(pole.y - 5).toFixed(1)}" x2="${(pole.x + 5).toFixed(1)}" y2="${(pole.y + 5).toFixed(1)}" stroke="var(--st-bad)" stroke-width="2" />
+    <line x1="${(pole.x + 5).toFixed(1)}" y1="${(pole.y - 5).toFixed(1)}" x2="${(pole.x - 5).toFixed(1)}" y2="${(pole.y + 5).toFixed(1)}" stroke="var(--st-bad)" stroke-width="2" />
+  `;
+
+  // First 3 non-trivial zeros on Re(s) = 1/2
+  const zeroMarks = [14.1347, 21.022, 25.0109]
+    .map((g) => {
+      const p = sPlaneToPx(0.5, g);
+      return `<rect x="${(p.x - 3.5).toFixed(1)}" y="${(p.y - 3.5).toFixed(1)}" width="7" height="7" fill="var(--st-ok)" />`;
+    })
+    .join('');
+
+  // Region labels
+  const labels = `
+    <text x="${(xOne + 8).toFixed(1)}" y="${padT + 14}" fill="var(--muted)" font-family="var(--num)" font-size="11" font-weight="600">Re(s) &gt; 1 (converges)</text>
+    <text x="${(padL + 6).toFixed(1)}" y="${padT + 14}" fill="var(--muted)" font-family="var(--num)" font-size="11" font-weight="600">Re(s) ≤ 1</text>
+  `;
+
+  const cur = sPlaneToPx(sigma, t);
+  const converges = sigma > 1.0001;
+  const handleColor = converges ? 'var(--st-info)' : 'var(--st-bad)';
+
+  return `
+    <svg id="s-plane-svg" class="s-plane-svg" viewBox="0 0 ${W} ${H}" role="application" aria-label="Draggable complex s-plane; click or drag to move s = sigma + it">
+      ${shadeRect}
+      ${grid.join('')}
+      ${labels}
+      ${poleMark}
+      ${zeroMarks}
+      <line id="s-cross-v" x1="${cur.x.toFixed(1)}" y1="${padT}" x2="${cur.x.toFixed(1)}" y2="${H - padB}" stroke="${handleColor}" stroke-width="1" stroke-dasharray="3 3" />
+      <line id="s-cross-h" x1="${padL}" y1="${cur.y.toFixed(1)}" x2="${W - padR}" y2="${cur.y.toFixed(1)}" stroke="${handleColor}" stroke-width="1" stroke-dasharray="3 3" />
+      <rect id="s-handle" x="${(cur.x - 7).toFixed(1)}" y="${(cur.y - 7).toFixed(1)}" width="14" height="14" fill="${handleColor}" stroke="var(--panel)" stroke-width="2" />
+    </svg>
+  `;
+}
+
+function renderDirichletPlatesHtml(ds) {
   return `
     <div class="plate-row">
       <div class="plate">
         <span class="plate-label">s = σ + it</span>
-        <span class="plate-val">${ds.sigma.toFixed(2)} + ${ds.t.toFixed(2)}i</span>
+        <span class="plate-val">${ds.sigma.toFixed(2)} ${ds.t >= 0 ? '+' : '−'} ${Math.abs(ds.t).toFixed(2)}i</span>
       </div>
       <div class="plate">
         <span class="plate-label">S<sub>${ds.N}</sub>(s)</span>
@@ -1126,39 +1236,63 @@ function renderDirichletDynamicHtml(ds) {
         <span class="plate-val">${ds.partial.lastTermMag.toFixed(4)}</span>
       </div>
     </div>
+  `;
+}
 
-    <div class="controls-grid">
-      <div class="plot-frame">
-        <div class="section-title" style="margin:4px 0 6px 4px;">Partial sums S<sub>1</sub>(s) → S<sub>${ds.N}</sub>(s) in ℂ (Re vs. Im)</div>
-        ${ds.svgComplex}
-        <div class="plot-legend">
-          <span><span class="swatch" style="background:var(--ink);height:7px;width:7px;"></span>Start S₁ = 1</span>
-          <span><span class="swatch" style="background:${ds.converges ? 'var(--st-info)' : 'var(--st-bad)'};"></span>Path S_k(s)</span>
-          <span><span class="swatch" style="background:var(--st-ok);"></span>True ζ(s) (Euler–Maclaurin)</span>
-        </div>
-      </div>
+function renderDirichletWPlaneHtml(ds) {
+  return `
+    <div class="section-title" style="margin:4px 0 6px 4px;">w-plane: partial sums S<sub>1</sub>(s) → S<sub>${ds.N}</sub>(s) in ℂ (Re vs. Im)</div>
+    ${ds.svgComplex}
+    <div class="plot-legend">
+      <span><span class="swatch" style="background:var(--ink);height:7px;width:7px;"></span>Start S₁ = 1</span>
+      <span><span class="swatch" style="background:${ds.converges ? 'var(--st-info)' : 'var(--st-bad)'};"></span>Path S_k(s)</span>
+      <span><span class="swatch" style="background:var(--st-ok);"></span>True ζ(s) (Euler–Maclaurin)</span>
+    </div>
+  `;
+}
 
-      <div class="plot-frame">
-        <div class="section-title" style="margin:4px 0 6px 4px;">Distance |S<sub>k</sub>(s) − ζ(s)| vs. k (1 to ${ds.N})${ds.converges ? ` — tail bound ${ds.tailBound.toFixed(3)}` : ''}</div>
-        ${ds.svgError}
-        <div class="plot-legend">
-          <span><span class="swatch" style="background:${ds.converges ? 'var(--ink)' : 'var(--st-bad)'};"></span>|S_k(s) − ζ(s)|</span>
-        </div>
-      </div>
+function renderDirichletErrorHtml(ds) {
+  return `
+    <div class="section-title" style="margin:4px 0 6px 4px;">Distance |S<sub>k</sub>(s) − ζ(s)| vs. k (1 to ${ds.N})${ds.converges ? ` — integral tail bound N^(1−σ)/(σ−1) = ${ds.tailBound.toFixed(3)}` : ''}</div>
+    ${ds.svgError}
+    <div class="plot-legend">
+      <span><span class="swatch" style="background:${ds.converges ? 'var(--ink)' : 'var(--st-bad)'};"></span>|S_k(s) − ζ(s)|</span>
     </div>
   `;
 }
 
 function updateDirichletLiveOnly() {
   const ds = renderDirichletSumPlots();
-  const box = document.getElementById('dirichlet-live-output');
-  if (box) box.innerHTML = renderDirichletDynamicHtml(ds);
-  const ls = document.getElementById('val-d-sigma');
-  if (ls) ls.textContent = `σ = ${ds.sigma.toFixed(2)}${ds.converges ? '' : ' (σ ≤ 1)'}`;
-  const lt = document.getElementById('val-d-t');
-  if (lt) lt.textContent = `t = ${ds.t.toFixed(2)}`;
+  const plates = document.getElementById('dirichlet-plates');
+  if (plates) plates.innerHTML = renderDirichletPlatesHtml(ds);
+  const wplane = document.getElementById('dirichlet-wplane');
+  if (wplane) wplane.innerHTML = renderDirichletWPlaneHtml(ds);
+  const errBox = document.getElementById('dirichlet-error');
+  if (errBox) errBox.innerHTML = renderDirichletErrorHtml(ds);
   const ln = document.getElementById('val-d-n');
   if (ln) ln.textContent = `N = ${ds.N}`;
+
+  // Move the 2D s-plane handle & crosshairs in-place (zero SVG rebuild while dragging!)
+  const cur = sPlaneToPx(ds.sigma, ds.t);
+  const color = ds.converges ? 'var(--st-info)' : 'var(--st-bad)';
+  const handle = document.getElementById('s-handle');
+  if (handle) {
+    handle.setAttribute('x', (cur.x - 7).toFixed(1));
+    handle.setAttribute('y', (cur.y - 7).toFixed(1));
+    handle.setAttribute('fill', color);
+  }
+  const cv = document.getElementById('s-cross-v');
+  if (cv) {
+    cv.setAttribute('x1', cur.x.toFixed(1));
+    cv.setAttribute('x2', cur.x.toFixed(1));
+    cv.setAttribute('stroke', color);
+  }
+  const ch = document.getElementById('s-cross-h');
+  if (ch) {
+    ch.setAttribute('y1', cur.y.toFixed(1));
+    ch.setAttribute('y2', cur.y.toFixed(1));
+    ch.setAttribute('stroke', color);
+  }
 }
 
 function renderToysView() {
@@ -1170,66 +1304,59 @@ function renderToysView() {
     <section class="sheet">
       <div class="sheet-header">
         <div>
-          <h1 class="note-title">Toy 1: Dirichlet partial sums S<sub>N</sub>(s) = Σ n<sup>−s</sup></h1>
+          <h1 class="note-title">Toy 1: Draggable s-plane &amp; Dirichlet partial sums S<sub>N</sub>(s) = Σ n<sup>−s</sup></h1>
           <p style="font-size:var(--t-label);color:var(--muted);margin-top:4px;">
-            Slide ${renderTex('s = \\sigma + it')} and ${renderTex('N')} to watch ${renderTex('S_N(s) = \\sum_{n=1}^{N} n^{-s}')} spiral toward ${renderTex('\\zeta(s)')} for ${renderTex('\\sigma > 1')} — or drag ${renderTex('\\sigma \\le 1')} to watch the series fail to converge.
+            Drag ${renderTex('s = \\sigma + it')} directly on the 2D complex plane on the left and slide ${renderTex('N')} to watch ${renderTex('S_N(s)')} spiral toward ${renderTex('\\zeta(s)')} for ${renderTex('\\operatorname{Re}(s) > 1')} — or drag across ${renderTex('\\operatorname{Re}(s) = 1')} into the shaded region to watch it diverge.
           </p>
         </div>
         <button type="button" class="btn" data-open-note="def-zeta-dirichlet">Open note</button>
       </div>
       <div class="sheet-body">
-        <div class="controls-grid-3">
-          <div class="control-field">
-            <label class="control-label" for="slider-d-sigma">
-              <span>Real part σ = Re(s)</span>
-              <strong id="val-d-sigma">σ = ${ds.sigma.toFixed(2)}${ds.converges ? '' : ' (σ ≤ 1)'}</strong>
-            </label>
-            <input id="slider-d-sigma" class="range-input" type="range" min="0.50" max="3.00" step="0.05" value="${ds.sigma.toFixed(2)}" />
-            <div class="seg-group">
-              ${[0.5, 1.05, 1.25, 1.5, 2.0, 3.0]
-                .map(
-                  (v) =>
-                    `<button type="button" class="seg-btn${Math.abs(ds.sigma - v) < 0.01 ? ' is-active' : ''}" data-set-dsigma="${v}">${v.toFixed(2)}</button>`
-                )
-                .join('')}
+        <div id="dirichlet-plates">
+          ${renderDirichletPlatesHtml(ds)}
+        </div>
+
+        <div class="controls-grid" style="margin-bottom:16px;">
+          <div class="plot-frame">
+            <div class="section-title" style="margin:4px 0 6px 4px;">s-plane: drag point s = σ + it</div>
+            ${renderSPlaneSvg(ds.sigma, ds.t)}
+            <div class="plot-legend">
+              <span><span class="swatch" style="background:var(--st-info);height:8px;width:8px;"></span>Draggable s</span>
+              <span><span class="swatch" style="background:var(--st-bad);"></span>Pole at s = 1</span>
+              <span><span class="swatch" style="background:var(--st-ok);height:7px;width:7px;"></span>Zeros on Re(s) = ½</span>
+            </div>
+            <div class="seg-group" style="margin-top:10px;">
+              <button type="button" class="seg-btn" data-set-s="1.5,5">1.5 + 5i</button>
+              <button type="button" class="seg-btn" data-set-s="1.05,5">1.05 + 5i</button>
+              <button type="button" class="seg-btn" data-set-s="2,0">2 (Basel)</button>
+              <button type="button" class="seg-btn" data-set-s="1.2,14.13">1.2 + 14.13i</button>
+              <button type="button" class="seg-btn" data-set-s="0.5,14.13">ρ₁ = ½ + 14.13i</button>
             </div>
           </div>
 
-          <div class="control-field">
-            <label class="control-label" for="slider-d-t">
-              <span>Imaginary part t = Im(s)</span>
-              <strong id="val-d-t">t = ${ds.t.toFixed(2)}</strong>
-            </label>
-            <input id="slider-d-t" class="range-input" type="range" min="0.00" max="30.00" step="0.25" value="${ds.t.toFixed(2)}" />
-            <div class="seg-group">
-              ${[0, 2, 5, 14.13, 21.02]
-                .map(
-                  (v) =>
-                    `<button type="button" class="seg-btn${Math.abs(ds.t - v) < 0.15 ? ' is-active' : ''}" data-set-dt="${v}">${v === 0 ? '0' : v.toFixed(2)}</button>`
-                )
-                .join('')}
-            </div>
-          </div>
-
-          <div class="control-field">
-            <label class="control-label" for="slider-d-n">
-              <span>Terms N</span>
-              <strong id="val-d-n">N = ${ds.N}</strong>
-            </label>
-            <input id="slider-d-n" class="range-input" type="range" min="1" max="500" step="1" value="${ds.N}" />
-            <div class="seg-group">
-              ${[5, 20, 50, 150, 500]
-                .map(
-                  (v) =>
-                    `<button type="button" class="seg-btn${ds.N === v ? ' is-active' : ''}" data-set-dn="${v}">${v}</button>`
-                )
-                .join('')}
-            </div>
+          <div class="plot-frame" id="dirichlet-wplane">
+            ${renderDirichletWPlaneHtml(ds)}
           </div>
         </div>
 
-        <div id="dirichlet-live-output">
-          ${renderDirichletDynamicHtml(ds)}
+        <div class="control-field" style="margin-bottom:16px;">
+          <label class="control-label" for="slider-d-n">
+            <span>Number of Dirichlet terms (N)</span>
+            <strong id="val-d-n">N = ${ds.N}</strong>
+          </label>
+          <input id="slider-d-n" class="range-input" type="range" min="1" max="500" step="1" value="${ds.N}" />
+          <div class="seg-group">
+            ${[5, 20, 50, 150, 500]
+              .map(
+                (v) =>
+                  `<button type="button" class="seg-btn${ds.N === v ? ' is-active' : ''}" data-set-dn="${v}">${v}</button>`
+              )
+              .join('')}
+          </div>
+        </div>
+
+        <div class="plot-frame" id="dirichlet-error">
+          ${renderDirichletErrorHtml(ds)}
         </div>
       </div>
     </section>
@@ -1751,24 +1878,48 @@ function bindEvents() {
     });
   });
 
-  // Toys interactions (Dirichlet partial sums — update DOM in place for smooth continuous drag!)
-  const sliderDSigma = app.querySelector('#slider-d-sigma');
-  if (sliderDSigma) {
-    sliderDSigma.addEventListener('input', (e) => {
-      state.dirichletSigma = Number(e.target.value);
+  // Toys interactions (2D draggable s-plane + N slider)
+  const sPlane = app.querySelector('#s-plane-svg');
+  if (sPlane) {
+    let dragging = false;
+    const applyPointer = (e) => {
+      const { sigma, t } = pxToSPlane(sPlane, e.clientX, e.clientY);
+      state.dirichletSigma = sigma;
+      state.dirichletT = t;
       persistState();
       updateDirichletLiveOnly();
+    };
+    sPlane.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      sPlane.setPointerCapture(e.pointerId);
+      applyPointer(e);
     });
+    sPlane.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      applyPointer(e);
+    });
+    const endDrag = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      try {
+        sPlane.releasePointerCapture(e.pointerId);
+      } catch {
+        // ignore
+      }
+    };
+    sPlane.addEventListener('pointerup', endDrag);
+    sPlane.addEventListener('pointercancel', endDrag);
   }
 
-  const sliderDT = app.querySelector('#slider-d-t');
-  if (sliderDT) {
-    sliderDT.addEventListener('input', (e) => {
-      state.dirichletT = Number(e.target.value);
+  app.querySelectorAll('[data-set-s]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const [sig, t] = el.getAttribute('data-set-s').split(',').map(Number);
+      state.dirichletSigma = sig;
+      state.dirichletT = t;
       persistState();
       updateDirichletLiveOnly();
     });
-  }
+  });
 
   const sliderDN = app.querySelector('#slider-d-n');
   if (sliderDN) {
@@ -1778,24 +1929,6 @@ function bindEvents() {
       updateDirichletLiveOnly();
     });
   }
-
-  app.querySelectorAll('[data-set-dsigma]').forEach((el) => {
-    el.addEventListener('click', () => {
-      const savedY = window.scrollY;
-      state.dirichletSigma = Number(el.getAttribute('data-set-dsigma'));
-      persistState();
-      renderApp({ preserveScrollY: savedY });
-    });
-  });
-
-  app.querySelectorAll('[data-set-dt]').forEach((el) => {
-    el.addEventListener('click', () => {
-      const savedY = window.scrollY;
-      state.dirichletT = Number(el.getAttribute('data-set-dt'));
-      persistState();
-      renderApp({ preserveScrollY: savedY });
-    });
-  });
 
   app.querySelectorAll('[data-set-dn]').forEach((el) => {
     el.addEventListener('click', () => {
