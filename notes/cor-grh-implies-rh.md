@@ -8,16 +8,13 @@ depends_on:
   - conj-riemann-hypothesis
   - def-dirichlet-character
   - def-dirichlet-l-function
-  - thm-euler-product
-  - thm-functional-equation
-  - cor-trivial-zeros
-  - thm-no-zeros-on-one
+  - thm-zeta-zeros-outside-strip
 symbols: []
 ---
 
 ## Intuition
 
-Specializing [[conj-grh|GRH]] to modulus $q = 1$ (where $L(s, \chi_0) = \zeta(s)$) pins down every zero of $\zeta(s)$ in the open strip $\{s \in \mathbb{C} : 0 < \operatorname{Re}(s) < 1\}$. On its own, GRH says nothing about zeros outside this open strip—so deducing [[conj-riemann-hypothesis|RH]] also relies on the unconditional theorems classifying all zeros of $\zeta(s)$ on $\{s \in \mathbb{C} : \operatorname{Re}(s) \le 0\} \cup \{s \in \mathbb{C} : \operatorname{Re}(s) \ge 1\}$.
+Specializing [[conj-grh|GRH]] to modulus $q = 1$ (where $L(s, \chi_0) = \zeta(s)$) pins down every zero of $\zeta(s)$ in the open strip $\{s \in \mathbb{C} : 0 < \operatorname{Re}(s) < 1\}$. On its own, GRH says nothing about zeros outside this open strip—so deducing [[conj-riemann-hypothesis|RH]] also relies on the [[thm-zeta-zeros-outside-strip|unconditional classification of zeros of ζ(s) outside the open critical strip]].
 
 ## Statement
 
@@ -32,15 +29,12 @@ $$\operatorname{Re}(\rho) = \frac{1}{2}.$$
   - By [[def-dirichlet-l-function]], $L(s, \chi_0) = \zeta(s) \prod_{p \mid 1} (1 - p^{-s}) = \zeta(s)$ as meromorphic functions on $\mathbb{C}$ (the empty product equals $1$).
   - Applying [[conj-grh]] to $q = 1$ and $\chi = \chi_0$ gives: for every $\rho \in \mathbb{C}$ with $\zeta(\rho) = 0$ and $0 < \operatorname{Re}(\rho) < 1$, we have $\operatorname{Re}(\rho) = \frac{1}{2}$.
 }
-- Classify all zeros of $\zeta(s)$ outside $\{s \in \mathbb{C} : 0 < \operatorname{Re}(s) < 1\}$ unconditionally. {
-  - **Half-plane $\{s \in \mathbb{C} : \operatorname{Re}(s) > 1\}$:** $\zeta(s) \ne 0$ for every $s \in \mathbb{C}$ with $\operatorname{Re}(s) > 1$ by [[thm-euler-product]].
-  - **Line $\{s \in \mathbb{C} : \operatorname{Re}(s) = 1\}$:** $s = 1$ is a pole of $\zeta(s)$, and $\zeta(1 + it) \ne 0$ for every $t \in \mathbb{R} \setminus \{0\}$ by [[thm-no-zeros-on-one]].
-  - **Line $\{s \in \mathbb{C} : \operatorname{Re}(s) = 0\}$:** $\zeta(0) = -\frac{1}{2} \ne 0$, and for every $t \in \mathbb{R} \setminus \{0\}$, [[thm-functional-equation]] combined with $\zeta(1 - it) \ne 0$ (from [[thm-no-zeros-on-one]]) implies $\zeta(it) \ne 0$.
-  - **Half-plane $\{s \in \mathbb{C} : \operatorname{Re}(s) < 0\}$:** By [[cor-trivial-zeros]], the only zeros of $\zeta(s)$ with $\operatorname{Re}(s) < 0$ are the trivial zeros $s = -2k$ ($k \in \mathbb{Z}_{\ge 1}$).
+- Localize every non-trivial zero of $\zeta(s)$ to $\{s \in \mathbb{C} : 0 < \operatorname{Re}(s) < 1\}$ unconditionally. {
+  - By [[thm-zeta-zeros-outside-strip]], the only zeros of $\zeta(s)$ in $\{s \in \mathbb{C} : \operatorname{Re}(s) \le 0\} \cup \{s \in \mathbb{C} : \operatorname{Re}(s) \ge 1\}$ are the trivial zeros $s = -2k$ ($k \in \mathbb{Z}_{\ge 1}$).
+  - Hence every non-trivial zero $\rho \in \mathbb{C}$ of $\zeta(s)$ satisfies $0 < \operatorname{Re}(\rho) < 1$.
 }
 - Conclude [[conj-riemann-hypothesis|RH]]. {
-  - By Step 2, every non-trivial zero $\rho \in \mathbb{C}$ of $\zeta(s)$ satisfies $0 < \operatorname{Re}(\rho) < 1$.
-  - By Step 1, every such $\rho$ satisfies $\operatorname{Re}(\rho) = \frac{1}{2}$.
+  - Combining Steps 1 and 2, every non-trivial zero $\rho \in \mathbb{C}$ of $\zeta(s)$ satisfies $\operatorname{Re}(\rho) = \frac{1}{2}$.
 }
 
 ## Notes
